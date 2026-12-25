@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SnyderAPI Stream Scraper — REST API Anime &amp; Donghua</title>
+<meta name="claude:search" content="Dokumentasi SnyderAPI Stream Scraper: REST API JSON untuk scraper anime (Otakudesu) dan donghua (Donghive). Sidebar navigasi, pencarian endpoint, pilihan server api dan apiv2, contoh JavaScript dan cURL, proxy video, serta contoh website SnyderStream. Ada tombol coba langsung per endpoint, contoh respon asli, dan FAQ. Tema redup dengan pilihan malam.">
+<meta name="description" content="Dokumentasi REST API JSON untuk scraper anime dan donghua: endpoint search, detail, episode, server streaming, proxy video, contoh kode JavaScript dan cURL.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="theme-color" content="#1b1f27">
+<link rel="canonical" href="https://api.adamsnyder.my.id/docs/">
+<link rel="icon" href="data:,">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SnyderAPI">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="SnyderAPI Stream Scraper — REST API Anime &amp; Donghua">
+<meta property="og:description" content="Dokumentasi REST API JSON untuk scraper anime dan donghua: endpoint search, detail, episode, server streaming, proxy video, contoh kode JavaScript dan cURL.">
+<meta property="og:url" content="https://api.adamsnyder.my.id/docs/">
+<meta property="og:image" content="https://api.adamsnyder.my.id/docs/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SnyderAPI Stream Scraper — REST API anime dan donghua">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SnyderAPI Stream Scraper — REST API Anime &amp; Donghua">
+<meta name="twitter:description" content="Dokumentasi REST API JSON untuk scraper anime dan donghua: endpoint search, detail, episode, server streaming, proxy video, contoh kode JavaScript dan cURL.">
+<meta name="twitter:image" content="https://api.adamsnyder.my.id/docs/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://api.adamsnyder.my.id/docs/#website", "url": "https://api.adamsnyder.my.id/docs/", "name": "SnyderAPI", "inLanguage": "id"}, {"@type": "TechArticle", "@id": "https://api.adamsnyder.my.id/docs/#doc", "headline": "SnyderAPI Stream Scraper — Dokumentasi REST API Anime & Donghua", "description": "Dokumentasi REST API JSON untuk scraper anime dan donghua: endpoint search, detail, episode, server streaming, proxy video, contoh kode JavaScript dan cURL.", "url": "https://api.adamsnyder.my.id/docs/", "inLanguage": "id", "isPartOf": {"@id": "https://api.adamsnyder.my.id/docs/#website"}, "dateModified": "2026-12-21", "image": "https://api.adamsnyder.my.id/docs/og-image.png", "author": {"@type": "Organization", "name": "SnyderAPI"}, "publisher": {"@type": "Organization", "name": "SnyderAPI"}, "about": ["REST API", "Scraper anime", "Scraper donghua", "Streaming"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Apakah perlu API key?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. Semua endpoint cukup dipanggil dengan GET, dan CORS terbuka sehingga bisa langsung dari browser."}}, {"@type": "Question", "name": "Video tidak mau diputar atau diblokir, kenapa?", "acceptedAnswer": {"@type": "Answer", "text": "Pasang URL video lewat /proxy?url=. Proxy menghapus X-Frame-Options dan mengatur referer otomatis. Jika muncul FORBIDDEN_HOST, host tersebut belum ada di allowlist server."}}, {"@type": "Question", "name": "Kenapa serverId error atau tidak bisa dibuka?", "acceptedAnswer": {"@type": "Answer", "text": "serverId membawa sesi sementara. Panggil /episode lagi untuk mendapat serverId baru, lalu panggil /server saat user memilih server. SnyderStream dan SDK kini otomatis memuat ulang episode lalu mencoba sekali lagi bila resolve server gagal."}}, {"@type": "Question", "name": "Kenapa datanya kadang lama?", "acceptedAnswer": {"@type": "Answer", "text": "Respon di-cache. Jika meta.stale bernilai true, berarti situs sumber sedang gagal dan API memberi cache terakhir (maksimal 24 jam)."}}, {"@type": "Question", "name": "Bagaimana cara pagination?", "acceptedAnswer": {"@type": "Answer", "text": "Tambahkan ?page=2 dan seterusnya. Objek pagination di level atas respon berisi hasNextPage dan nextPage."}}, {"@type": "Question", "name": "Apa bedanya server api dan apiv2?", "acceptedAnswer": {"@type": "Answer", "text": "Pilih salah satu di bagian atas halaman, seluruh contoh akan menyesuaikan. Gunakan satu server sebagai utama dan yang lain sebagai cadangan."}}]}]}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/docs/styles.css">
+</head>
+<body>
+<a class="skip" href="#konten">Lewati ke konten</a>
+<header class="top">
+<button class="ib" id="menu" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h16"/></svg></button>
+<a class="brand" href="#mulai"><b>SnyderAPI</b><span>Stream Scraper</span></a>
+<nav class="topnav" aria-label="Menu utama"><a href="#kode">Kode</a><a href="#endpoint">Endpoint</a><a href="#faq">FAQ</a></nav>
+<button class="ib" id="searchbtn" type="button" aria-label="Cari endpoint"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+<button class="ib" id="theme" type="button" aria-label="Ganti tema redup atau malam" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.500 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+</header>
+<div class="shade" id="shade"></div>
+<div class="layout">
+<aside id="side" aria-label="Daftar isi"><nav aria-label="Navigasi dokumentasi">
+<a href="#mulai">Mulai</a><a href="#alur">Alur penggunaan</a><a href="#kode">Contoh kode</a><a href="#endpoint">Daftar endpoint</a><a href="#data">Contoh respon</a><a href="#respon">Respon &amp; error</a><a href="#faq">FAQ</a><a href="#contoh">Contoh koneksi</a>
+</nav></aside>
+<main id="konten">
+<section id="mulai" aria-labelledby="h-mulai">
+<div class="hero"><div>
+<h1 id="h-mulai">Stream <em>Scraper</em></h1>
+<p class="sub">REST API JSON untuk anime dan donghua: cari, detail, episode, lalu putar. Tanpa API key.</p>
+<div class="cta"><a class="btn big" href="#kode">Mulai</a><a class="btn big ghost" href="#endpoint">Lihat endpoint</a></div>
+</div>
+<div class="art" role="img" aria-label="Lukisan ksatria berzirah emas mengangkat pedang"></div></div>
+<div class="basebox"><b>Base URL</b><code class="bu" id="baseout">https://api.adamsnyder.my.id</code><button class="btn" type="button" data-c="{BASE}">Salin</button></div>
+<div class="srvrow"><span>Server:</span><div class="seg" id="srv" role="group" aria-label="Pilih server"><button type="button" class="on" data-b="https://api.adamsnyder.my.id">api</button><button type="button" data-b="https://apiv2.adamsnyder.my.id">apiv2</button></div><span class="none">api dan apiv2 menuju layanan yang sama.</span></div>
+<p class="limits">Batas per IP: 180 request API dan 900 <code>/proxy</code> per 60 detik. Lewat batas dibalas <code>429</code> + <code>Retry-After</code>.</p>
+</section>
+
+<section id="alur" aria-labelledby="h-alur">
+<h2 id="h-alur">Alur penggunaan</h2>
+<p class="sub">Dari cari judul sampai video terputar, cukup lima langkah.</p>
+<div class="steps">
+<div class="step"><b>Cari</b><small>/search · /home</small></div>
+<div class="step"><b>Detail</b><small>/detail?id=</small></div>
+<div class="step"><b>Episode</b><small>/episode?id=</small></div>
+<div class="step"><b>Server</b><small>/server?id=</small></div>
+<div class="step"><b>Putar</b><small>/proxy?url=</small></div>
+</div>
+</section>
+
+<section id="kode" aria-labelledby="h-kode">
+<h2 id="h-kode">Contoh kode</h2>
+<p class="sub">Salin, tempel, jalan. Tab <b>HTML lengkap</b> adalah halaman mini yang sudah bisa mencari dan memutar. Respon selalu berbentuk <code>{ ok, data, error, meta }</code>.</p>
+<div class="codebox"><div class="cbh"><button class="tab on" type="button" data-k="pjs">JavaScript</button><button class="tab" type="button" data-k="pcurl">cURL</button><button class="tab" type="button" data-k="pweb">HTML lengkap</button><span class="sp"></span><button class="btn" id="cpcode" type="button">Salin</button></div>
+<pre class="pane" id="pjs"><code>const API = &quot;<span class="bu">https://api.adamsnyder.my.id</span>&quot;;
+const get = async (path) =&gt; {
+  const r = await (await fetch(API + path)).json();
+  if (!r.ok) throw new Error(r.error.message);
+  return r.data;
+};
+
+// 1. Cari
+const { animeList } = await get(&quot;/api/anime/search?q=tokyo&quot;);
+
+// 2. Detail -&gt; daftar episode
+const { details } = await get(&quot;/api/anime/detail?id=&quot; + animeList[0].animeId);
+
+// 3. Episode -&gt; daftar server
+const ep = (await get(&quot;/api/anime/episode?id=&quot; + details.episodeList[0].episodeId)).details;
+const server = ep.server.qualityList[0].serverList[0];
+
+// 4. Server -&gt; URL video
+const { url } = await get(&quot;/api/anime/server?id=&quot; + server.serverId);
+
+// 5. Putar lewat proxy
+const src = API + &quot;/proxy?url=&quot; + encodeURIComponent(url);</code></pre><pre class="pane" id="pcurl" hidden><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/search?q=tokyo"
+
+curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/detail?id=tokyo-revs-sanhen-sub-indo"
+
+curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/episode?id=tkrvgs-s4-episode-12-sub-indo"
+
+curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/server?id=SERVER_ID"</code></pre><pre class="pane" id="pweb" hidden><code>&lt;input id=&quot;q&quot; placeholder=&quot;Cari anime...&quot;&gt; &lt;button id=&quot;go&quot;&gt;Cari&lt;/button&gt;
+&lt;div id=&quot;out&quot;&gt;&lt;/div&gt;
+&lt;iframe id=&quot;player&quot; allowfullscreen style=&quot;width:100%;aspect-ratio:16/9;border:0&quot;&gt;&lt;/iframe&gt;
+
+&lt;script&gt;
+const API = &quot;<span class="bu">https://api.adamsnyder.my.id</span>&quot;;
+const get = async (p) =&gt; {
+  const r = await (await fetch(API + p)).json();
+  if (!r.ok) throw new Error(r.error.message);
+  return r.data;
+};
+
+go.onclick = async () =&gt; {
+  const { animeList } = await get(&quot;/api/anime/search?q=&quot; + encodeURIComponent(q.value));
+  out.innerHTML = animeList.map(a =&gt; `&lt;button data-id=&quot;${a.animeId}&quot;&gt;${a.title}&lt;/button&gt;`).join(&quot;&quot;);
+};
+
+out.onclick = async (e) =&gt; {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  const { details } = await get(&quot;/api/anime/detail?id=&quot; + id);
+  const ep = (await get(&quot;/api/anime/episode?id=&quot; + details.episodeList[0].episodeId)).details;
+  const { url } = await get(&quot;/api/anime/server?id=&quot; + ep.server.qualityList[0].serverList[0].serverId);
+  player.src = API + &quot;/proxy?url=&quot; + encodeURIComponent(url);
+};
+&lt;/script&gt;</code></pre></div>
+</section>
+
+<section id="endpoint" aria-labelledby="h-endpoint">
+<h2 id="h-endpoint">Daftar endpoint</h2>
+<p class="sub">Ketuk baris untuk melihat parameter dan contoh. Ketuk <b>Salin</b> untuk menyalin URL lengkap.</p>
+<div class="filters"><input id="q" type="search" placeholder="Cari endpoint, mis. search, episode..." aria-label="Cari endpoint"><div class="seg" id="seg" role="group" aria-label="Filter provider"><button type="button" class="on" data-g="all">Semua</button><button type="button" data-g="anime">Anime</button><button type="button" data-g="donghua">Donghua</button><button type="button" data-g="umum">Umum</button></div></div>
+<div id="list"><div class="grp" data-g="anime"><h3 class="gh">Anime · Otakudesu <small>(12 endpoint)</small></h3><details class="ep" data-s="halaman home /api/anime/home data halaman utama: anime ongoing dan completed."><summary><span class="m">GET</span><span class="ep-p">/api/anime/home</span><span class="ep-t">Halaman Home</span><button class="cp" type="button" data-c="{BASE}/api/anime/home">Salin</button></summary><div class="ep-b"><p>Data halaman utama: anime ongoing dan completed.</p><p class="none">Tanpa parameter.</p><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/anime/home">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/home&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/home"</code></pre></div></div></details><details class="ep" data-s="jadwal rilis /api/anime/schedule jadwal rilis anime."><summary><span class="m">GET</span><span class="ep-p">/api/anime/schedule</span><span class="ep-t">Jadwal Rilis</span><button class="cp" type="button" data-c="{BASE}/api/anime/schedule">Salin</button></summary><div class="ep-b"><p>Jadwal rilis anime.</p><p class="none">Tanpa parameter.</p><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/anime/schedule">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/schedule&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/schedule"</code></pre></div></div></details><details class="ep" data-s="sedang tayang /api/anime/ongoing daftar anime ongoing."><summary><span class="m">GET</span><span class="ep-p">/api/anime/ongoing</span><span class="ep-t">Sedang Tayang</span><button class="cp" type="button" data-c="{BASE}/api/anime/ongoing?page=1">Salin</button></summary><div class="ep-b"><p>Daftar anime ongoing.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>page</code></td><td>Opsional</td><td>Nomor halaman, default 1</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/anime/ongoing?page=1">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/ongoing?page=1&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/ongoing?page=1"</code></pre></div></div></details><details class="ep" data-s="sudah tamat /api/anime/completed daftar anime yang sudah tamat."><summary><span class="m">GET</span><span class="ep-p">/api/anime/completed</span><span class="ep-t">Sudah Tamat</span><button class="cp" type="button" data-c="{BASE}/api/anime/completed?page=1">Salin</button></summary><div class="ep-b"><p>Daftar anime yang sudah tamat.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>page</code></td><td>Opsional</td><td>Nomor halaman, default 1</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/anime/completed?page=1">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/completed?page=1&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/completed?page=1"</code></pre></div></div></details><details class="ep" data-s="pencarian /api/anime/search cari anime berdasarkan judul."><summary><span class="m">GET</span><span class="ep-p">/api/anime/search</span><span class="ep-t">Pencarian</span><button class="cp" type="button" data-c="{BASE}/api/anime/search?q=tokyo">Salin</button></summary><div class="ep-b"><p>Cari anime berdasarkan judul.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>q</code></td><td class="req">Wajib</td><td>Kata kunci pencarian</td></tr><tr><td><code>page</code></td><td>Opsional</td><td>Nomor halaman, default 1</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/anime/search?q=tokyo">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/search?q=tokyo&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/search?q=tokyo"</code></pre></div></div></details><details class="ep" data-s="detail anime /api/anime/detail detail, sinopsis, daftar episode, dan rekomendasi."><summary><span class="m">GET</span><span class="ep-p">/api/anime/detail</span><span class="ep-t">Detail Anime</span><button class="cp" type="button" data-c="{BASE}/api/anime/detail?id=tokyo-revs-sanhen-sub-indo">Salin</button></summary><div class="ep-b"><p>Detail, sinopsis, daftar episode, dan rekomendasi.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>id</code></td><td class="req">Wajib</td><td>animeId dari hasil sebelumnya</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/anime/detail?id=tokyo-revs-sanhen-sub-indo">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/detail?id=tokyo-revs-sanhen-sub-indo&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/detail?id=tokyo-revs-sanhen-sub-indo"</code></pre></div></div></details><details class="ep" data-s="detail episode /api/anime/episode daftar server streaming dan link download."><summary><span class="m">GET</span><span class="ep-p">/api/anime/episode</span><span class="ep-t">Detail Episode</span><button class="cp" type="button" data-c="{BASE}/api/anime/episode?id=tkrvgs-s4-episode-12-sub-indo">Salin</button></summary><div class="ep-b"><p>Daftar server streaming dan link download.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>id</code></td><td class="req">Wajib</td><td>episodeId dari halaman detail</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/anime/episode?id=tkrvgs-s4-episode-12-sub-indo">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/episode?id=tkrvgs-s4-episode-12-sub-indo&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/episode?id=tkrvgs-s4-episode-12-sub-indo"</code></pre></div></div></details><details class="ep" data-s="link video server /api/anime/server ubah serverid menjadi url video."><summary><span class="m">GET</span><span class="ep-p">/api/anime/server</span><span class="ep-t">Link Video Server</span><button class="cp" type="button" data-c="{BASE}/api/anime/server?id=SERVER_ID">Salin</button></summary><div class="ep-b"><p>Ubah serverId menjadi URL video.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>id</code></td><td class="req">Wajib</td><td>serverId dari endpoint episode</td></tr></tbody></table></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/server?id=SERVER_ID&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/server?id=SERVER_ID"</code></pre></div></div></details><details class="ep" data-s="semua genre /api/anime/genres daftar semua genre."><summary><span class="m">GET</span><span class="ep-p">/api/anime/genres</span><span class="ep-t">Semua Genre</span><button class="cp" type="button" data-c="{BASE}/api/anime/genres">Salin</button></summary><div class="ep-b"><p>Daftar semua genre.</p><p class="none">Tanpa parameter.</p><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/anime/genres">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/genres&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/genres"</code></pre></div></div></details><details class="ep" data-s="anime per genre /api/anime/genre daftar anime pada satu genre."><summary><span class="m">GET</span><span class="ep-p">/api/anime/genre</span><span class="ep-t">Anime per Genre</span><button class="cp" type="button" data-c="{BASE}/api/anime/genre?id=action">Salin</button></summary><div class="ep-b"><p>Daftar anime pada satu genre.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>id</code></td><td class="req">Wajib</td><td>ID genre</td></tr><tr><td><code>page</code></td><td>Opsional</td><td>Nomor halaman, default 1</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/anime/genre?id=action">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/genre?id=action&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/genre?id=action"</code></pre></div></div></details><details class="ep" data-s="semua anime /api/anime/list daftar seluruh anime."><summary><span class="m">GET</span><span class="ep-p">/api/anime/list</span><span class="ep-t">Semua Anime</span><button class="cp" type="button" data-c="{BASE}/api/anime/list">Salin</button></summary><div class="ep-b"><p>Daftar seluruh anime.</p><p class="none">Tanpa parameter.</p><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/anime/list">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/list&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/list"</code></pre></div></div></details><details class="ep" data-s="batch download /api/anime/batch detail link download batch."><summary><span class="m">GET</span><span class="ep-p">/api/anime/batch</span><span class="ep-t">Batch Download</span><button class="cp" type="button" data-c="{BASE}/api/anime/batch?id=BATCH_ID">Salin</button></summary><div class="ep-b"><p>Detail link download batch.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>id</code></td><td class="req">Wajib</td><td>batchId</td></tr></tbody></table></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/anime/batch?id=BATCH_ID&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/anime/batch?id=BATCH_ID"</code></pre></div></div></details></div><div class="grp" data-g="donghua"><h3 class="gh">Donghua · Donghive <small>(8 endpoint)</small></h3><details class="ep" data-s="halaman home /api/donghua/home data halaman utama donghua."><summary><span class="m">GET</span><span class="ep-p">/api/donghua/home</span><span class="ep-t">Halaman Home</span><button class="cp" type="button" data-c="{BASE}/api/donghua/home">Salin</button></summary><div class="ep-b"><p>Data halaman utama donghua.</p><p class="none">Tanpa parameter.</p><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/donghua/home">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/donghua/home&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/donghua/home"</code></pre></div></div></details><details class="ep" data-s="jadwal rilis /api/donghua/schedule jadwal rilis donghua."><summary><span class="m">GET</span><span class="ep-p">/api/donghua/schedule</span><span class="ep-t">Jadwal Rilis</span><button class="cp" type="button" data-c="{BASE}/api/donghua/schedule">Salin</button></summary><div class="ep-b"><p>Jadwal rilis donghua.</p><p class="none">Tanpa parameter.</p><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/donghua/schedule">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/donghua/schedule&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/donghua/schedule"</code></pre></div></div></details><details class="ep" data-s="sedang tayang /api/donghua/ongoing daftar donghua ongoing."><summary><span class="m">GET</span><span class="ep-p">/api/donghua/ongoing</span><span class="ep-t">Sedang Tayang</span><button class="cp" type="button" data-c="{BASE}/api/donghua/ongoing?page=1">Salin</button></summary><div class="ep-b"><p>Daftar donghua ongoing.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>page</code></td><td>Opsional</td><td>Nomor halaman, default 1</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/donghua/ongoing?page=1">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/donghua/ongoing?page=1&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/donghua/ongoing?page=1"</code></pre></div></div></details><details class="ep" data-s="sudah tamat /api/donghua/completed daftar donghua yang sudah tamat."><summary><span class="m">GET</span><span class="ep-p">/api/donghua/completed</span><span class="ep-t">Sudah Tamat</span><button class="cp" type="button" data-c="{BASE}/api/donghua/completed?page=1">Salin</button></summary><div class="ep-b"><p>Daftar donghua yang sudah tamat.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>page</code></td><td>Opsional</td><td>Nomor halaman, default 1</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/donghua/completed?page=1">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/donghua/completed?page=1&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/donghua/completed?page=1"</code></pre></div></div></details><details class="ep" data-s="pencarian /api/donghua/search cari donghua berdasarkan judul."><summary><span class="m">GET</span><span class="ep-p">/api/donghua/search</span><span class="ep-t">Pencarian</span><button class="cp" type="button" data-c="{BASE}/api/donghua/search?q=soul">Salin</button></summary><div class="ep-b"><p>Cari donghua berdasarkan judul.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>q</code></td><td class="req">Wajib</td><td>Kata kunci pencarian</td></tr><tr><td><code>page</code></td><td>Opsional</td><td>Nomor halaman, default 1</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/donghua/search?q=soul">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/donghua/search?q=soul&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/donghua/search?q=soul"</code></pre></div></div></details><details class="ep" data-s="detail donghua /api/donghua/detail detail, sinopsis, dan daftar episode."><summary><span class="m">GET</span><span class="ep-p">/api/donghua/detail</span><span class="ep-t">Detail Donghua</span><button class="cp" type="button" data-c="{BASE}/api/donghua/detail?id=warriors-brisk-in-snow-episode-04-subtitle-indonesia">Salin</button></summary><div class="ep-b"><p>Detail, sinopsis, dan daftar episode.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>id</code></td><td class="req">Wajib</td><td>slug donghua</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/donghua/detail?id=warriors-brisk-in-snow-episode-04-subtitle-indonesia">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/donghua/detail?id=warriors-brisk-in-snow-episode-04-subtitle-indonesia&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/donghua/detail?id=warriors-brisk-in-snow-episode-04-subtitle-indonesia"</code></pre></div></div></details><details class="ep" data-s="detail episode /api/donghua/episode server streaming dan link download."><summary><span class="m">GET</span><span class="ep-p">/api/donghua/episode</span><span class="ep-t">Detail Episode</span><button class="cp" type="button" data-c="{BASE}/api/donghua/episode?id=EPISODE_ID">Salin</button></summary><div class="ep-b"><p>Server streaming dan link download.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>id</code></td><td class="req">Wajib</td><td>episodeId</td></tr></tbody></table></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/donghua/episode?id=EPISODE_ID&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/donghua/episode?id=EPISODE_ID"</code></pre></div></div></details><details class="ep" data-s="info server /api/donghua/server info server dari serverid."><summary><span class="m">GET</span><span class="ep-p">/api/donghua/server</span><span class="ep-t">Info Server</span><button class="cp" type="button" data-c="{BASE}/api/donghua/server?id=SERVER_ID">Salin</button></summary><div class="ep-b"><p>Info server dari serverId.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>id</code></td><td class="req">Wajib</td><td>serverId</td></tr></tbody></table></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/donghua/server?id=SERVER_ID&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/donghua/server?id=SERVER_ID"</code></pre></div></div></details></div><div class="grp" data-g="umum"><h3 class="gh">Umum <small>(4 endpoint)</small></h3><details class="ep" data-s="proxy video, iframe &amp; gambar /proxy putar video, iframe, playlist m3u8, dan tampilkan gambar tanpa terblokir hotlink atau x-frame-options."><summary><span class="m">GET</span><span class="ep-p">/proxy</span><span class="ep-t">Proxy Video, Iframe &amp; Gambar</span><button class="cp" type="button" data-c="{BASE}/proxy?url=https%3A%2F%2Fcontoh.com%2Fgambar.jpg">Salin</button></summary><div class="ep-b"><p>Putar video, iframe, playlist m3u8, dan tampilkan gambar tanpa terblokir hotlink atau X-Frame-Options.</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>url</code></td><td class="req">Wajib</td><td>URL tujuan (https, URL-encoded, host yang diizinkan)</td></tr><tr><td><code>referer</code></td><td>Opsional</td><td>Referer kustom</td></tr></tbody></table></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/proxy?url=https%3A%2F%2Fcontoh.com%2Fgambar.jpg&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/proxy?url=https%3A%2F%2Fcontoh.com%2Fgambar.jpg"</code></pre></div></div></details><details class="ep" data-s="daftar provider /api/stream/providers daftar sumber yang tersedia beserta aksinya."><summary><span class="m">GET</span><span class="ep-p">/api/stream/providers</span><span class="ep-t">Daftar Provider</span><button class="cp" type="button" data-c="{BASE}/api/stream/providers">Salin</button></summary><div class="ep-b"><p>Daftar sumber yang tersedia beserta aksinya.</p><p class="none">Tanpa parameter.</p><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/stream/providers">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/stream/providers&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/stream/providers"</code></pre></div></div></details><details class="ep" data-s="endpoint dinamis /api/stream/:provider/:action panggil semua provider dan aksi lewat satu pola url."><summary><span class="m">GET</span><span class="ep-p">/api/stream/:provider/:action</span><span class="ep-t">Endpoint Dinamis</span><button class="cp" type="button" data-c="{BASE}/api/stream/otakudesu/home">Salin</button></summary><div class="ep-b"><p>Panggil semua provider dan aksi lewat satu pola URL. Mendukung GET dan POST (JSON/form).</p><div class="tw"><table><thead><tr><th>Parameter</th><th>Status</th><th>Keterangan</th></tr></thead><tbody><tr><td><code>provider</code></td><td class="req">Wajib</td><td><code>otakudesu</code> atau <code>donghive</code></td></tr><tr><td><code>action</code></td><td class="req">Wajib</td><td>Aksi sesuai provider (lihat <code>/api/stream/providers</code>)</td></tr></tbody></table></div><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/api/stream/otakudesu/home">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/api/stream/otakudesu/home&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/api/stream/otakudesu/home"</code></pre></div></div></details><details class="ep" data-s="health check /health cek apakah api berjalan."><summary><span class="m">GET</span><span class="ep-p">/health</span><span class="ep-t">Health Check</span><button class="cp" type="button" data-c="{BASE}/health">Salin</button></summary><div class="ep-b"><p>Cek apakah API berjalan.</p><p class="none">Tanpa parameter.</p><div class="trybox"><button class="btn ghost" type="button" data-try="{BASE}/health">▶ Coba</button><pre class="tryout" hidden></pre></div><div class="codebox"><div class="cbh"><span class="sp"></span><button class="btn" type="button" data-c="curl &quot;{BASE}/health&quot;">Salin cURL</button></div><pre><code>curl "<span class="bu">https://api.adamsnyder.my.id</span>/health"</code></pre></div></div></details></div></div>
+<p class="empty" id="empty" hidden>Tidak ada endpoint yang cocok.</p>
+</section>
+
+<section id="data" aria-labelledby="h-data">
+<h2 id="h-data">Contoh respon</h2>
+<p class="sub">Bentuk data asli untuk anime (Otakudesu), dipersingkat agar mudah dibaca. Nilai hanya contoh.</p>
+<details class="sample" open><summary><span class="sm-t">Pencarian</span> <code class="sm-p">/api/anime/search?q=tokyo</code></summary><div class="codebox"><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;status&quot;: true,
+  &quot;source&quot;: &quot;otakudesu&quot;,
+  &quot;query&quot;: &quot;tokyo&quot;,
+  &quot;data&quot;: {
+    &quot;animeList&quot;: [
+      {
+        &quot;title&quot;: &quot;Tokyo Revengers: Tenjiku Arc&quot;,
+        &quot;animeId&quot;: &quot;tokyo-revengers-tenjiku-arc-sub-indo&quot;,
+        &quot;otakudesuUrl&quot;: &quot;https://otakudesu.show/anime/...&quot;,
+        &quot;poster&quot;: &quot;https://otakudesu.show/wp-content/uploads/...jpg&quot;,
+        &quot;score&quot;: &quot;7.90&quot;,
+        &quot;status&quot;: &quot;Completed&quot;,
+        &quot;genreList&quot;: [ { &quot;title&quot;: &quot;Action&quot;, &quot;genreId&quot;: &quot;action&quot; } ]
+      }
+    ]
+  }
+}</code></pre></div></details>
+<details class="sample"><summary><span class="sm-t">Detail</span> <code class="sm-p">/api/anime/detail?id=animeId</code></summary><div class="codebox"><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;source&quot;: &quot;otakudesu&quot;,
+  &quot;data&quot;: {
+    &quot;details&quot;: {
+      &quot;title&quot;: &quot;Judul Anime&quot;, &quot;japanese&quot;: &quot;...&quot;, &quot;score&quot;: &quot;8.10&quot;,
+      &quot;status&quot;: &quot;Ongoing&quot;, &quot;episodes&quot;: &quot;24&quot;, &quot;duration&quot;: &quot;24 Menit&quot;,
+      &quot;aired&quot;: &quot;...&quot;, &quot;studios&quot;: &quot;...&quot;, &quot;poster&quot;: &quot;https://.../poster.jpg&quot;,
+      &quot;synopsis&quot;: { &quot;paragraphList&quot;: [ &quot;...&quot; ] },
+      &quot;genreList&quot;: [ ... ],
+      &quot;episodeList&quot;: [
+        { &quot;title&quot;: &quot;12&quot;, &quot;episodeId&quot;: &quot;judul-episode-12-sub-indo&quot; }
+      ]
+    }
+  }
+}</code></pre></div></details>
+<details class="sample"><summary><span class="sm-t">Episode</span> <code class="sm-p">/api/anime/episode?id=episodeId</code></summary><div class="codebox"><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;data&quot;: {
+    &quot;details&quot;: {
+      &quot;title&quot;: &quot;Judul Episode 12&quot;,
+      &quot;animeId&quot;: &quot;judul-anime-sub-indo&quot;,
+      &quot;defaultStreamingUrl&quot;: &quot;https://desustream.net/...&quot;,
+      &quot;hasNextEpisode&quot;: true,
+      &quot;server&quot;: {
+        &quot;qualityList&quot;: [
+          {
+            &quot;title&quot;: &quot;720p&quot;,
+            &quot;serverList&quot;: [ { &quot;title&quot;: &quot;DesuStream&quot;, &quot;serverId&quot;: &quot;eyJ...&quot; } ]
+          }
+        ]
+      },
+      &quot;download&quot;: { ... }
+    }
+  }
+}</code></pre></div></details>
+<details class="sample"><summary><span class="sm-t">Server</span> <code class="sm-p">/api/anime/server?id=serverId</code></summary><div class="codebox"><pre><code>{ &quot;ok&quot;: true, &quot;data&quot;: { &quot;url&quot;: &quot;https://...&quot; } }</code></pre></div></details>
+<details class="sample"><summary><span class="sm-t">Health</span> <code class="sm-p">/health</code></summary><div class="codebox"><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;data&quot;: {
+    &quot;status&quot;: &quot;ok&quot;,
+    &quot;service&quot;: &quot;anime-scraper-api&quot;,
+    &quot;version&quot;: &quot;1.0.0&quot;,
+    &quot;providers&quot;: [ { &quot;id&quot;: &quot;otakudesu&quot;, &quot;actions&quot;: [ ... ] } ]
+  },
+  &quot;meta&quot;: { &quot;allowlistHosts&quot;: 15 }
+}</code></pre></div></details>
+<details class="sample"><summary><span class="sm-t">Pagination</span> <code class="sm-p">ongoing, completed, genre</code></summary><div class="codebox"><pre><code>{
+  &quot;ok&quot;: true,
+  &quot;data&quot;: { &quot;animeList&quot;: [ ... ] },
+  &quot;pagination&quot;: {
+    &quot;currentPage&quot;: 1,
+    &quot;hasPrevPage&quot;: false,
+    &quot;nextPage&quot;: 2,
+    &quot;hasNextPage&quot;: true
+  }
+}</code></pre></div></details>
+<p class="note2">Data pencarian ada di <code>data.animeList</code>, detail di <code>data.details</code>, dan URL video di <code>data.url</code>. Untuk donghua, nama field bisa sedikit berbeda (<code>donghiveUrl</code> menggantikan <code>otakudesuUrl</code>), jadi cek hasilnya lewat tombol <b>▶ Coba</b> di daftar endpoint.</p>
+</section>
+
+<section id="respon" aria-labelledby="h-respon">
+<h2 id="h-respon">Respon &amp; error</h2>
+<p class="sub">Selalu cek <code>ok</code> sebelum memakai <code>data</code>.</p>
+<div class="codebox"><pre><code>// Sukses
+{ "ok": true, "source": "otakudesu", "data": { ... },
+  "meta": { "cached": false, "stale": false } }
+
+// Gagal
+{ "ok": false, "data": null,
+  "error": { "code": "VALIDATION_ERROR", "message": "..." } }</code></pre></div>
+<div class="tw"><table class="grid-table"><thead><tr><th>Kode</th><th>HTTP</th><th>Artinya</th></tr></thead><tbody>
+<tr><td><code>VALIDATION_ERROR</code></td><td>400</td><td>Parameter salah atau kurang (mis. <code>q</code>/<code>id</code> kosong)</td></tr>
+<tr><td><code>ACTION_NOT_SUPPORTED</code></td><td>404</td><td>Aksi tidak ada di sumber itu (mis. <code>genres</code> di donghua)</td></tr>
+<tr><td><code>FORBIDDEN_HOST</code></td><td>403</td><td>URL proxy tidak ada di allowlist</td></tr>
+<tr><td><code>UPSTREAM_BLOCKED</code></td><td>-</td><td>Situs sumber sedang memblokir, coba lagi nanti</td></tr>
+<tr><td><code>UPSTREAM_ERROR</code></td><td>502</td><td>Sumber gagal membalas (jaringan / HTTP error / timeout 9 detik)</td></tr>
+<tr><td><code>UPSTREAM_TIMEOUT</code></td><td>504</td><td>Sumber tidak merespons tepat waktu</td></tr>
+<tr><td><code>PARSE_FAILED</code></td><td>502</td><td>Halaman sumber berhasil diambil tetapi strukturnya tidak dikenali (mis. id tidak ditemukan)</td></tr>
+<tr><td><code>UPSTREAM_RATE_LIMITED</code></td><td>503</td><td>Sumber membatasi laju permintaan (HTTP 429), coba lagi beberapa saat</td></tr>
+<tr><td><code>RATE_LIMITED</code></td><td>429</td><td>Kuota request per IP habis; cek header <code>Retry-After</code></td></tr>
+<tr><td><code>NOT_FOUND</code></td><td>404</td><td>Path atau resource tidak ada</td></tr>
+</tbody></table>
+<div class="stacked">
+<div class="er"><div class="er-h"><code>VALIDATION_ERROR</code><span class="st">400</span></div><p>Parameter salah atau kurang (mis. <code>q</code>/<code>id</code> kosong)</p></div>
+<div class="er"><div class="er-h"><code>ACTION_NOT_SUPPORTED</code><span class="st">404</span></div><p>Aksi tidak ada di sumber itu (mis. <code>genres</code> di donghua)</p></div>
+<div class="er"><div class="er-h"><code>FORBIDDEN_HOST</code><span class="st">403</span></div><p>URL proxy tidak ada di allowlist</p></div>
+<div class="er"><div class="er-h"><code>UPSTREAM_BLOCKED</code><span class="st">-</span></div><p>Situs sumber sedang memblokir, coba lagi nanti</p></div>
+<div class="er"><div class="er-h"><code>UPSTREAM_ERROR</code><span class="st">502</span></div><p>Sumber gagal membalas (jaringan / HTTP error / timeout 9 detik)</p></div>
+<div class="er"><div class="er-h"><code>UPSTREAM_TIMEOUT</code><span class="st">504</span></div><p>Sumber tidak merespons tepat waktu</p></div>
+<div class="er"><div class="er-h"><code>PARSE_FAILED</code><span class="st">502</span></div><p>Halaman sumber berhasil diambil tetapi strukturnya tidak dikenali</p></div>
+<div class="er"><div class="er-h"><code>UPSTREAM_RATE_LIMITED</code><span class="st">503</span></div><p>Sumber membatasi laju permintaan (HTTP 429), coba lagi beberapa saat</p></div>
+<div class="er"><div class="er-h"><code>RATE_LIMITED</code><span class="st">429</span></div><p>Kuota request per IP habis; cek header <code>Retry-After</code></p></div>
+<div class="er"><div class="er-h"><code>NOT_FOUND</code><span class="st">404</span></div><p>Path atau resource tidak ada</p></div>
+</div></div>
+<p class="note2">Kode pada tabel diturunkan dari <code>error.code</code> di envelope. Jika butuh daftar terkini, panggil endpoint yang salah parameter lalu lihat <code>error</code> yang dikembalikan.</p>
+</section>
+
+<section id="faq" aria-labelledby="h-faq">
+<h2 id="h-faq">FAQ</h2>
+<details class="faq"><summary>Apakah perlu API key?</summary><p>Tidak. Semua endpoint cukup dipanggil dengan GET, dan CORS terbuka sehingga bisa langsung dari browser.</p></details>
+<details class="faq"><summary>Video tidak mau diputar atau diblokir, kenapa?</summary><p>Pasang URL video lewat <code>/proxy?url=</code>. Proxy menghapus X-Frame-Options dan mengatur referer otomatis. Jika muncul <code>FORBIDDEN_HOST</code>, host tersebut belum ada di allowlist server.</p></details>
+<details class="faq"><summary>Kenapa serverId error atau tidak bisa dibuka?</summary><p><code>serverId</code> membawa sesi sementara. Panggil <code>/episode</code> lagi untuk mendapat serverId baru, lalu panggil <code>/server</code> saat user memilih server. SnyderStream dan SDK kini otomatis memuat ulang episode lalu mencoba sekali lagi bila resolve server gagal.</p></details>
+<details class="faq"><summary>Kenapa datanya kadang lama?</summary><p>Respon di-cache. Jika <code>meta.stale</code> bernilai <code>true</code>, berarti situs sumber sedang gagal dan API memberi cache terakhir (maksimal 24 jam).</p></details>
+<details class="faq"><summary>Bagaimana cara pagination?</summary><p>Tambahkan <code>?page=2</code> dan seterusnya. Objek <code>pagination</code> di level atas respon berisi <code>hasNextPage</code> dan <code>nextPage</code>.</p></details>
+<details class="faq"><summary>Apa bedanya server api dan apiv2?</summary><p>Tidak ada bedanya: <code>api.adamsnyder.my.id</code> dan <code>apiv2.adamsnyder.my.id</code> menuju layanan yang sama. Pilih salah satu saja, seluruh contoh di halaman ini akan menyesuaikan.</p></details>
+</section>
+
+<section id="contoh" aria-labelledby="h-contoh">
+<h2 id="h-contoh">Contoh koneksi</h2>
+<p class="sub">Website dan tool yang sudah memakai API ini.</p>
+<a class="site" href="https://stream.adamsnyder.my.id" target="_blank" rel="noopener"><span class="ico" aria-hidden="true"><span class="icon big" aria-hidden="true" style="--ico:url(https://api.iconify.design/lucide/clapperboard.svg)"></span></span><span><b>SnyderStream</b><small>stream.adamsnyder.my.id · streaming anime &amp; donghua</small></span><span class="go">Buka website →</span></a>
+</section>
+<footer class="foot">
+<div class="fgrid">
+<div><b class="fname">Snyder<em>API</em></b><p>REST API JSON untuk anime dan donghua. Cari, baca detail, lalu putar.</p></div>
+<nav aria-label="Dokumentasi"><b>Dokumentasi</b><a href="#mulai">Mulai</a><a href="#kode">Contoh kode</a><a href="#endpoint">Endpoint</a><a href="#faq">FAQ</a></nav>
+<div><b>Server</b><a href="https://api.adamsnyder.my.id" rel="noopener">api.adamsnyder.my.id</a><a href="https://apiv2.adamsnyder.my.id" rel="noopener">apiv2.adamsnyder.my.id</a></div>
+<div><b>Komunitas</b><a class="social" href="https://whatsapp.com/channel/0029VbDEnih1dAw5VZfoL11J" target="_blank" rel="noopener" aria-label="Saluran WhatsApp SnyderAPI"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.5h-.01a9.4 9.4 0 0 1-4.79-1.31l-.34-.2-3.56.93.95-3.47-.22-.36a9.37 9.37 0 0 1-1.44-5A9.45 9.45 0 0 1 18.73 5.4a9.37 9.37 0 0 1 2.77 6.68 9.45 9.45 0 0 1-9.45 9.42zM20.52 3.62A11.8 11.8 0 0 0 12.05 0C5.5 0 .17 5.33.17 11.88c0 2.09.55 4.13 1.59 5.93L.07 24l6.34-1.66a11.85 11.85 0 0 0 5.64 1.44h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.24-6.15-3.42-8.28z"/></svg><span>WhatsApp</span></a></div>
+</div>
+<p class="fcopy"><span>© 2026 SnyderAPI</span><span>Stream Scraper API</span></p>
+</footer>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script defer src="/docs/app.js"></script>
+<div id="progress" aria-hidden="true"></div>
+<button id="totop" type="button" aria-label="Kembali ke atas" hidden>↑</button>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Salin menjadi .dev.vars untuk development lokal.
+# Jangan commit nilai rahasia ke repository.
+
+BASE_URL_OTAKUDESU=https://otakudesu.show
+BASE_URL_DONGHIVE=https://donghive.vip
+ALLOWLIST_HOSTS=otakudesu.show,otakudesu.cloud,otakudesu.best,donghive.vip,donghub.vip,www.donghive.vip,desustream.com,*.desustream.com,desustream.net,*.desustream.net,1.bp.blogspot.com,*.bp.blogspot.com,cdn.odcloud.net,*.odcloud.net,filedon.co,googlevideo.com,*.googlevideo.com
+
+# Rate limit per IP (opsional; default 180 API / 900 proxy per 60 detik).
+# RATE_LIMIT_ENABLED=true
+# RATE_LIMIT_REQUESTS=180
+# RATE_LIMIT_PROXY_REQUESTS=900
+# RATE_LIMIT_WINDOW_SECONDS=60
+
+# Opsional: fallback otomatis saat upstream terdeteksi challenge/blokir.
+# UPSTREAM_PROXY_URL=https://proxy.example.com/?url=
+# UPSTREAM_PROXY_TOKEN=

@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stream-scraper-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-06-01",
+  // Halaman dokumentasi statis (/docs).
+  "assets": { "directory": "public" },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "BASE_URL_OTAKUDESU": "https://otakudesu.show",
+    "BASE_URL_DONGHIVE": "https://donghive.vip",
+    "ALLOWLIST_HOSTS": "otakudesu.show,otakudesu.cloud,otakudesu.best,donghive.vip,donghub.vip,www.donghive.vip,desustream.com,*.desustream.com,desustream.net,*.desustream.net,1.bp.blogspot.com,*.bp.blogspot.com,cdn.odcloud.net,*.odcloud.net,filedon.co,googlevideo.com,*.googlevideo.com",
+    // Rate limit per IP. Set RATE_LIMIT_ENABLED=false untuk mematikan.
+    "RATE_LIMIT_REQUESTS": "180",
+    "RATE_LIMIT_PROXY_REQUESTS": "900",
+    "RATE_LIMIT_WINDOW_SECONDS": "60"
+    // Opsional: fallback otomatis saat upstream terdeteksi challenge/blokir.
+    // Aktifkan dua variabel berikut jika Anda memiliki proxy upstream.
+    // "UPSTREAM_PROXY_URL": "https://proxy.example.com/?url=",
+    // "UPSTREAM_PROXY_TOKEN": "isi-bearer-token-jika-ada"
+  }
+}
