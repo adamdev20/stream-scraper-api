@@ -1,4 +1,4 @@
-var FX=(function(){var v=null;try{v=localStorage.getItem('fx')}catch(e){}var on=v?v==='on':!matchMedia('(prefers-reduced-motion:reduce)').matches;document.documentElement.classList.add(on?'fx-on':'fx-off');
+var FX=(function(){var v=null;try{v=localStorage.getItem('fx')}catch(e){}var on=v!=='off';document.documentElement.classList.add(on?'fx-on':'fx-off');
 var b=document.getElementById('fxbtn');if(b){b.textContent=on?'Efek: nyala':'Efek: mati';b.setAttribute('aria-pressed',on);b.onclick=function(){try{localStorage.setItem('fx',on?'off':'on')}catch(e){}location.reload()}}return on})();
 var B1="https://api.adamsnyder.my.id",B2="https://apiv2.adamsnyder.my.id",cur=B1,tab="all";
 function $(i){return document.getElementById(i)}
@@ -56,20 +56,40 @@ all('.athena,.angel').forEach(function(img){img.onclick=function(){if(img.animat
 
 ;(function(){
 if(!FX)return;
-var c=document.getElementById('embers'),x=c.getContext('2d'),W,H,P=[],mx=-999,my=-999;
+var c=document.getElementById('embers'),x=c.getContext('2d'),W,H,hero=document.querySelector('.hero'),E=[],F=[],mx=-999,my=-999,wind=0,last=0;
+function rnd(a,b){return a+Math.random()*(b-a)}
 function size(){var r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0)}
-function make(px,py,burst){return{x:px,y:py,r:Math.random()*2.6+1.4,vx:(Math.random()-.5)*(burst?4:.3),vy:burst?(Math.random()-.5)*4:-(Math.random()*1.1+.4),life:burst?60:1e9,c:['#ffb347','#ff7a3d','#ffd27a','#e8503a'][Math.random()*4|0]}}
 size();addEventListener('resize',size);
-for(var i=0,n=innerWidth<700?45:100;i<n;i++)P.push(make(Math.random()*W,Math.random()*H));
+/* bara: inti panas, mendingin dari kuning ke merah */
+function glow(col){var s=document.createElement('canvas');s.width=s.height=32;var g=s.getContext('2d'),q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'#fff');q.addColorStop(.12,col);q.addColorStop(.4,col+'44');q.addColorStop(1,col+'00');g.fillStyle=q;g.fillRect(0,0,32,32);return s}
+var G=[glow('#ffd27a'),glow('#ff8a2b'),glow('#d93a1a')];
+function ember(px,py,burst){var deep=Math.pow(Math.random(),2);return{x:px,y:py,s:.6+deep*2.2,vx:burst?rnd(-160,160):rnd(-12,12),vy:burst?rnd(-220,60):-rnd(25,60)-deep*55,age:0,max:burst?rnd(.5,1.3):rnd(3,8),ph:rnd(0,7),burst:burst}}
+/* bulu: tulang melengkung dan serat halus, digambar sekali */
+function sprite(){var s=document.createElement('canvas');s.width=80;s.height=220;var g=s.getContext('2d');g.lineCap='round';
+for(var i=0;i<150;i++){var t=i/150,y=16+t*172,sx=40+Math.sin(t*3)*4,w=Math.sin(Math.PI*Math.pow(t,.75))*30+2;
+[-1,1].forEach(function(side){if(Math.random()<.05)return;g.strokeStyle='rgba('+(236+rnd(0,19)|0)+','+(230+rnd(0,18)|0)+',218,'+rnd(.25,.7)+')';g.lineWidth=rnd(.6,1.3);g.beginPath();g.moveTo(sx,y);var l=w*rnd(.8,1.05)*(side<0?.75:1);g.quadraticCurveTo(sx+side*l*.6,y-6,sx+side*l,y-rnd(14,22));g.stroke()})}
+g.strokeStyle='#cfc3a8';g.lineWidth=1.8;g.beginPath();g.moveTo(40,14);g.quadraticCurveTo(50,110,38,214);g.stroke();return s}
+var S=[sprite(),sprite(),sprite()];
+function feather(first){return{x:rnd(.05,.95),y:first?rnd(0,1):-.15,len:rnd(34,70),ph:rnd(0,7),sp:rnd(.8,1.5),amp:rnd(30,70),fall:rnd(18,34),img:S[Math.random()*3|0]}}
+for(var i=0,n=W<700?35:80;i<n;i++)E.push(ember(rnd(0,W),rnd(0,H)));
+for(i=0,n=W<700?6:11;i<n;i++)F.push(feather(true));
 addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY},{passive:true});
-addEventListener('pointerdown',function(e){for(var i=0;i<14&&P.length<220;i++)P.push(make(e.clientX,e.clientY,true))},{passive:true});
-(function draw(){x.clearRect(0,0,W,H);
-for(var i=P.length-1;i>=0;i--){var p=P[i],dx=p.x-mx,dy=p.y-my,q=dx*dx+dy*dy;
-if(q<8100&&q>1){p.x+=dx/Math.sqrt(q)*1.2;p.y+=dy/Math.sqrt(q)*1.2}
-p.x+=p.vx;p.y+=p.vy;p.life--;if(p.life<0){P.splice(i,1);continue}
-if(p.y<-5){p.y=H+5;p.x=Math.random()*W}
-x.globalAlpha=Math.min(.9,p.life/60)*(.7+.3*Math.sin(p.y/14));x.fillStyle=p.c;x.shadowColor=p.c;x.shadowBlur=10;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
-requestAnimationFrame(draw)})();
+addEventListener('pointerdown',function(e){for(var i=0;i<18&&E.length<220;i++)E.push(ember(e.clientX,e.clientY,true))},{passive:true});
+function draw(now){var dt=Math.min((now-last)/1000||0,.05),t=now/1000;last=now;wind=Math.sin(t*.31)*14+Math.sin(t*.83)*7;x.clearRect(0,0,W,H);
+var r=hero.getBoundingClientRect();
+if(r.bottom>0){x.save();x.beginPath();x.rect(r.left,r.top,r.width,r.height);x.clip();
+F.forEach(function(f,i){var sw=Math.sin(t*f.sp+f.ph);f.y+=f.fall*(.4+Math.abs(sw))*dt/r.height;f.x+=wind*.4*dt/r.width;if(f.y>1.15)F[i]=feather();
+x.save();x.translate(r.left+f.x*r.width+sw*f.amp,r.top+f.y*r.height);x.rotate(1.1*Math.cos(t*f.sp+f.ph)+.5*sw);x.scale(.35+.65*Math.abs(Math.cos(t*.7+f.ph)),1);x.globalAlpha=.85;var h=f.len,w=h*80/220;x.drawImage(f.img,-w/2,-h/2,w,h);x.restore()});x.restore()}
+x.globalCompositeOperation='lighter';
+for(var i=E.length-1;i>=0;i--){var p=E[i];p.age+=dt;
+if(p.age>p.max||p.y<-20){if(p.burst){E.splice(i,1)}else E[i]=ember(rnd(0,W),H+rnd(0,30));continue}
+var dx=p.x-mx,dy=p.y-my,q=Math.sqrt(dx*dx+dy*dy);if(q<90&&q>1){p.vx+=dx/q*260*dt;p.vy+=dy/q*260*dt}
+p.vx+=(Math.sin(t*2.3+p.ph+p.y*.02)*40+wind-p.vx)*1.4*dt;if(p.burst)p.vy+=90*dt;
+p.x+=p.vx*dt;p.y+=p.vy*dt;
+var k=p.age/p.max,flick=.7+.3*Math.sin(t*17+p.ph*5)*Math.sin(t*7+p.ph),sz=p.s*7*(1-k*.5),len=1+Math.min(Math.hypot(p.vx,p.vy)/90,2);
+x.save();x.translate(p.x,p.y);x.rotate(Math.atan2(p.vy,p.vx));x.globalAlpha=Math.min(1,p.age*4)*(1-k*k)*flick;x.drawImage(G[k<.3?0:k<.7?1:2],-sz*len/2,-sz/2,sz*len,sz);x.restore()}
+x.globalCompositeOperation='source-over';x.globalAlpha=1;requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
 /* sorot dan miring mengikuti kursor */
 Array.prototype.forEach.call(document.querySelectorAll('.step,details,.basebox'),function(el){el.classList.add('glow');
 el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')})});
@@ -78,7 +98,4 @@ img.addEventListener('pointermove',function(e){var r=img.getBoundingClientRect()
 img.addEventListener('pointerleave',function(){img.style.transform=''})});
 })();
 
-;(function(){if(!FX)return;
-var h=document.querySelector('.hero');if(!h)return;
-for(var i=0;i<9;i++){var f=document.createElement('i');f.className='feather';f.setAttribute('aria-hidden','true');f.style.cssText='left:'+(8+Math.random()*86)+'%;animation-duration:'+(7+Math.random()*7)+'s;animation-delay:-'+(Math.random()*12)+'s';h.appendChild(f)}
-})();
+
