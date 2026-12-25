@@ -55,7 +55,7 @@
 <p class="limits">Batas per IP: 180 request API dan 900 <code>/proxy</code> per 60 detik. Lewat batas dibalas <code>429</code> + <code>Retry-After</code>.</p>
 </section>
 
-<section id="alur" aria-labelledby="h-alur">
+<section id="alur" aria-labelledby="h-alur"><img class="angel" src="/docs/angel.webp" alt="" width="736" height="924" loading="lazy">
 <h2 id="h-alur">Alur penggunaan</h2>
 <p class="sub">Dari cari judul sampai video terputar, cukup lima langkah.</p>
 <div class="steps">
@@ -253,7 +253,7 @@ out.onclick = async (e) =&gt; {
 <p class="note2">Kode pada tabel diturunkan dari <code>error.code</code> di envelope. Jika butuh daftar terkini, panggil endpoint yang salah parameter lalu lihat <code>error</code> yang dikembalikan.</p>
 </section>
 
-<section id="faq" aria-labelledby="h-faq"><img class="athena" src="/docs/athena.webp" alt="" width="599" height="1000" loading="lazy">
+<section id="faq" aria-labelledby="h-faq"><img class="athena" src="/docs/sparta.webp" alt="" width="667" height="1000" loading="lazy">
 <h2 id="h-faq">FAQ</h2>
 <details class="faq"><summary>Apakah perlu API key?</summary><p>Tidak. Semua endpoint cukup dipanggil dengan GET, dan CORS terbuka sehingga bisa langsung dari browser.</p></details>
 <details class="faq"><summary>Video tidak mau diputar atau diblokir, kenapa?</summary><p>Pasang URL video lewat <code>/proxy?url=</code>. Proxy menghapus X-Frame-Options dan mengatur referer otomatis. Jika muncul <code>FORBIDDEN_HOST</code>, host tersebut belum ada di allowlist server.</p></details>

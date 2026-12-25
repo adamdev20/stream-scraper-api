@@ -300,3 +300,11 @@ main section{transition:opacity .6s,transform .6s}
 @media(max-width:700px){.hero::after{background:linear-gradient(0deg,var(--bg) 34%,transparent 75%),linear-gradient(90deg,var(--bg),transparent 12%,transparent 88%,var(--bg))}}
 #faq details{display:flow-root}
 @media(max-width:700px){.athena{float:none;display:block;width:42%;margin:0 auto 8px}.foot{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
+
+/* Malaikat di Alur penggunaan */
+#alur{display:flow-root}
+.angel{float:right;width:min(34%,280px);height:auto;margin:0 0 16px 24px;opacity:.92;filter:drop-shadow(0 0 18px #d8b36a40);animation:melayang 6s ease-in-out infinite}
+#alur>:not(.angel):not(h2){display:flow-root}
+@keyframes melayang{50%{transform:translateY(-10px)}}
+@media(max-width:700px){.angel{float:none;display:block;width:60%;margin:0 auto 12px}}
+@media(prefers-reduced-motion:reduce){.angel{animation:none}}
