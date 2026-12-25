@@ -34,7 +34,6 @@
 <button class="ib" id="menu" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h16"/></svg></button>
 <a class="brand" href="#mulai"><b>SnyderAPI</b><span>Stream Scraper</span></a>
 <nav class="topnav" aria-label="Menu utama"><a href="#kode">Kode</a><a href="#endpoint">Endpoint</a><a href="#faq">FAQ</a></nav>
-<button type="button" id="fxbtn"></button>
 <button class="ib" id="searchbtn" type="button" aria-label="Cari endpoint"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
 <button class="ib" id="theme" type="button" aria-label="Ganti tema redup atau malam" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.500 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
 </header>
@@ -284,6 +283,14 @@ out.onclick = async (e) =&gt; {
 <script defer src="/docs/app.js"></script>
 <div id="progress" aria-hidden="true"></div>
 <button id="totop" type="button" aria-label="Kembali ke atas" hidden>↑</button>
+<dialog id="join" aria-labelledby="join-h">
+<button type="button" class="jx" data-close aria-label="Tutup">✕</button>
+<img src="/docs/join.webp" alt="Lukisan malaikat bersayap di antara awan" width="736" height="981">
+<div class="jb"><h2 id="join-h">Gabung channel WhatsApp</h2>
+<p>Info update API, server, dan pengumuman SnyderAPI.</p>
+<a class="btn big" href="https://whatsapp.com/channel/0029VbDEnih1dAw5VZfoL11J" target="_blank" rel="noopener" data-close>Gabung channel</a>
+<button type="button" class="jl" data-close>Nanti aja</button></div>
+</dialog>
 <canvas id="embers" aria-hidden="true"></canvas>
 </body>
 </html>
