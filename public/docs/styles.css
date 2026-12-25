@@ -315,15 +315,7 @@ main section{transition:opacity .6s,transform .6s}
 .step:active{transform:scale(.96)}
 .step::after{content:"Lihat \2192";color:var(--accent);font-size:12px}
 details[open]>summary{color:var(--accent)}
-#dock{display:none}
-/* HP */
 @media(max-width:700px){
-html{scroll-padding-bottom:80px}
-body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
-#dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--top);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-#dock a{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--muted);text-decoration:none;font:500 11px "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;border-top:2px solid transparent}
-#dock a.on{color:var(--accent);border-top-color:var(--accent);background:var(--card)}
-#totop{display:none}
 #alur .steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:10px}
 #alur .step{flex:0 0 68%;scroll-snap-align:start;min-height:120px}
 .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto}.tab{flex:none}
@@ -334,3 +326,25 @@ main h2{font-size:28px}
 }
 @media(max-width:700px){#alur .steps{flex-direction:row;align-items:stretch}#alur>.steps .step{flex:0 0 68%;margin:0}}
 @media(max-width:700px){#alur>div.steps{display:flex!important;flex-direction:row}#alur>.steps .step{flex:0 0 68%;min-height:110px;flex-wrap:wrap;align-content:center}}
+
+/* Tata letak gambar: grid, bukan float */
+@media(min-width:701px){
+#faq,#alur{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,260px);column-gap:28px;align-content:start}
+#faq>:not(.athena),#alur>:not(.angel){grid-column:1}
+#faq>.athena,#alur>.angel{grid-column:2;grid-row:1/span 20;float:none;width:100%;margin:0;align-self:center}
+}
+/* Hidup */
+#embers{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+.hero .art{animation:napas 18s ease-in-out infinite alternate}
+@keyframes napas{to{scale:1.09}}
+h1 em{background:linear-gradient(100deg,#d8b36a 30%,#fff3d0 50%,#d8b36a 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:kilau 5s linear infinite;padding-right:.1em}
+@keyframes kilau{from{background-position:100% 0}to{background-position:-150% 0}}
+.athena{animation:aura 4s ease-in-out infinite;transition:transform .2s}
+.angel{transition:transform .2s}
+@keyframes aura{50%{filter:drop-shadow(0 0 22px #d8b36a66)}}
+.glow{background-image:radial-gradient(160px at var(--mx,-300px) var(--my,-300px),#d8b36a22,transparent)}
+.btn.big{animation:denyut 2.8s ease-out infinite}.btn.big.ghost{animation:none}
+@keyframes denyut{0%{box-shadow:0 0 0 0 #c0503f99}70%,100%{box-shadow:0 0 0 12px #c0503f00}}
+details[open]>:not(summary){animation:buka .35s ease-out}
+@keyframes buka{from{opacity:0;translate:0 -8px}}
+@media(prefers-reduced-motion:reduce){#embers{display:none}.hero .art,h1 em,.athena,.btn.big,details[open]>:not(summary){animation:none}}
