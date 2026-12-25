@@ -308,3 +308,29 @@ main section{transition:opacity .6s,transform .6s}
 @keyframes melayang{50%{transform:translateY(-10px)}}
 @media(max-width:700px){.angel{float:none;display:block;width:60%;margin:0 auto 12px}}
 @media(prefers-reduced-motion:reduce){.angel{animation:none}}
+
+/* Interaktif */
+.step{cursor:pointer;transition:transform .15s,border-color .15s}
+.step:hover{border-color:var(--accent);transform:translateY(-3px)}
+.step:active{transform:scale(.96)}
+.step::after{content:"Lihat \2192";color:var(--accent);font-size:12px}
+details[open]>summary{color:var(--accent)}
+#dock{display:none}
+/* HP */
+@media(max-width:700px){
+html{scroll-padding-bottom:80px}
+body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+#dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--top);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#dock a{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--muted);text-decoration:none;font:500 11px "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;border-top:2px solid transparent}
+#dock a.on{color:var(--accent);border-top-color:var(--accent);background:var(--card)}
+#totop{display:none}
+#alur .steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:10px}
+#alur .step{flex:0 0 68%;scroll-snap-align:start;min-height:120px}
+.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto}.tab{flex:none}
+summary{min-height:48px}
+main h2{font-size:28px}
+.fgrid a{min-height:40px;display:flex;align-items:center}
+.foot{padding-bottom:32px}
+}
+@media(max-width:700px){#alur .steps{flex-direction:row;align-items:stretch}#alur>.steps .step{flex:0 0 68%;margin:0}}
+@media(max-width:700px){#alur>div.steps{display:flex!important;flex-direction:row}#alur>.steps .step{flex:0 0 68%;min-height:110px;flex-wrap:wrap;align-content:center}}

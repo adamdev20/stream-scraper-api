@@ -40,3 +40,17 @@ var h=document.querySelector('.hero');
 if(h&&matchMedia('(hover:hover)').matches){h.addEventListener('pointermove',function(e){var r=h.getBoundingClientRect();h.style.setProperty('--x',((r.left+r.width/2-e.clientX)/r.width*18)+'px');h.style.setProperty('--y',((r.top+r.height/2-e.clientY)/r.height*14)+'px')});h.addEventListener('pointerleave',function(){h.style.setProperty('--x','0px');h.style.setProperty('--y','0px')})}
 if('IntersectionObserver' in window){var o=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.remove('js-in');o.unobserve(x.target)}})});
 document.querySelectorAll('main section').forEach(function(s){if(s.getBoundingClientRect().top>innerHeight){s.classList.add('js-in');o.observe(s)}})}})();
+
+;(function(){
+var all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+all('.step').forEach(function(s){var path=(s.querySelector('small').textContent.match(/\/\w+/)||[''])[0];
+s.tabIndex=0;s.setAttribute('role','button');
+function go(){var t=all('details.ep').filter(function(d){return d.getAttribute('data-s').indexOf(path)>-1})[0];
+if(t){t.open=true}(t||document.getElementById('endpoint')).scrollIntoView({block:'center'})}
+s.onclick=go;s.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+var faq=all('#faq details');faq.forEach(function(d){d.addEventListener('toggle',function(){if(d.open)faq.forEach(function(o){if(o!==d)o.open=false})})});
+var links=all('#dock a'),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+function spy(){var n=0;secs.forEach(function(s,i){if(s.getBoundingClientRect().top<innerHeight*.4)n=i});links.forEach(function(a,i){a.classList.toggle('on',i===n);if(i===n)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
+addEventListener('scroll',spy,{passive:true});spy();
+all('.athena,.angel').forEach(function(img){img.onclick=function(){if(img.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)img.animate([{scale:'1',rotate:'0deg'},{scale:'1.08',rotate:'-3deg'},{scale:'1',rotate:'0deg'}],{duration:500,easing:'ease-out'})}});
+})();
