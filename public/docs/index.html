@@ -49,7 +49,7 @@
 <p class="sub">REST API JSON untuk anime dan donghua: cari, detail, episode, lalu putar. Tanpa API key.</p>
 <div class="cta"><a class="btn big" href="#kode">Mulai</a><a class="btn big ghost" href="#endpoint">Lihat endpoint</a></div>
 </div>
-<div class="art" role="img" aria-label="Lukisan ksatria berzirah emas mengangkat pedang"></div></div>
+<div class="art" role="img" aria-label="Lukisan pemuda berjubah merah melepas merpati"></div></div>
 <div class="basebox"><b>Base URL</b><code class="bu" id="baseout">https://api.adamsnyder.my.id</code><button class="btn" type="button" data-c="{BASE}">Salin</button></div>
 <div class="srvrow"><span>Server:</span><div class="seg" id="srv" role="group" aria-label="Pilih server"><button type="button" class="on" data-b="https://api.adamsnyder.my.id">api</button><button type="button" data-b="https://apiv2.adamsnyder.my.id">apiv2</button></div><span class="none">api dan apiv2 menuju layanan yang sama.</span></div>
 <p class="limits">Batas per IP: 180 request API dan 900 <code>/proxy</code> per 60 detik. Lewat batas dibalas <code>429</code> + <code>Retry-After</code>.</p>
@@ -253,7 +253,7 @@ out.onclick = async (e) =&gt; {
 <p class="note2">Kode pada tabel diturunkan dari <code>error.code</code> di envelope. Jika butuh daftar terkini, panggil endpoint yang salah parameter lalu lihat <code>error</code> yang dikembalikan.</p>
 </section>
 
-<section id="faq" aria-labelledby="h-faq">
+<section id="faq" aria-labelledby="h-faq"><img class="athena" src="/docs/athena.webp" alt="" width="599" height="1000" loading="lazy">
 <h2 id="h-faq">FAQ</h2>
 <details class="faq"><summary>Apakah perlu API key?</summary><p>Tidak. Semua endpoint cukup dipanggil dengan GET, dan CORS terbuka sehingga bisa langsung dari browser.</p></details>
 <details class="faq"><summary>Video tidak mau diputar atau diblokir, kenapa?</summary><p>Pasang URL video lewat <code>/proxy?url=</code>. Proxy menghapus X-Frame-Options dan mengatur referer otomatis. Jika muncul <code>FORBIDDEN_HOST</code>, host tersebut belum ada di allowlist server.</p></details>

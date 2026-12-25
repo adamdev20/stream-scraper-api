@@ -272,3 +272,31 @@ mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),li
 @media(max-width:1000px){.foot{margin:44px -14px -80px;padding:32px 14px calc(22px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:860px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.fgrid>:first-child{grid-column:1/-1}}
 @media(max-width:560px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.fgrid>:first-child{grid-column:1/-1}.fgrid>:last-child{grid-column:1/-1}.fcopy{margin-top:24px}}
+
+/* Palet dari lukisan: tinta hangat, emas, merah jubah, biru langit, hijau zaitun */
+:root,:root[data-theme="night"]{--bg:#1a1613;--top:#171310;--panel:#221d19;--card:#2a241e;--line:#4a3f33;--text:#eee6d6;--muted:#b9ad9b;--accent:#d8b36a;--accent2:#9fc0d4;--code:#13100e;--codet:#d9d3c5}
+:root[data-theme="night"]{--bg:#100e0d;--top:#0e0c0b;--panel:#171412;--card:#1e1a17;--code:#0a0908}
+.btn:not(.ghost),.seg button.on{background:#9c3328;border-color:#c0503f;color:#fff3e4}
+#progress{background:linear-gradient(90deg,#b8402f,#d8b36a,#9fc0d4)}
+h1 em,.fname em{color:#d8b36a}h2{color:#f0dcae}
+.basebox{border-left:3px solid #8a9a5b}
+/* Hero: lukisan menyatu jadi latar */
+main .hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:clamp(440px,62vh,580px);padding:32px 24px;overflow:hidden;--x:0px;--y:0px}
+.hero>div:first-child{max-width:440px;text-shadow:0 2px 14px #000}
+.hero .art{position:absolute;inset:-14px;z-index:-1;min-height:0;background:url(/docs/hero.webp) 62% 25%/cover no-repeat;-webkit-mask-image:none;mask-image:none;transform:translate(var(--x),var(--y));transition:transform .25s ease-out}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 4%,transparent 65%),linear-gradient(0deg,var(--bg),transparent 40%),linear-gradient(180deg,var(--bg),transparent 14%),linear-gradient(270deg,var(--bg),transparent 10%)}
+@media(max-width:700px){main .hero{min-height:520px;padding:24px 4px}.hero .art{inset:0 0 34%;background-position:35% top}.hero::after{background:linear-gradient(0deg,var(--bg) 34%,transparent 75%)}}
+/* Patung di samping FAQ */
+.athena{float:right;width:min(32%,260px);height:auto;margin:0 0 16px 24px;filter:drop-shadow(0 18px 24px #000a) sepia(.15);-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent);shape-outside:margin-box}
+#faq{display:flow-root}
+@media(max-width:700px){.athena{width:34%;margin-left:12px;opacity:.9}}
+/* Pemandangan di footer */
+.foot{position:relative;padding-top:clamp(200px,30vw,340px);background:linear-gradient(180deg,var(--bg),transparent 30%,#1a1613cc 58%,var(--bg) 82%),url(/docs/landscape.webp) center top/100% auto no-repeat,var(--bg)}
+@media(max-width:800px){.foot{padding-top:160px;background:linear-gradient(180deg,var(--bg),transparent 80px,var(--bg) 230px),url(/docs/landscape.webp) center top/auto 240px no-repeat,var(--bg)}}
+/* Muncul saat digulir */
+.js-in{opacity:0;transform:translateY(18px)}
+main section{transition:opacity .6s,transform .6s}
+@media(prefers-reduced-motion:reduce){.hero .art,main section{transition:none;transform:none}}
+@media(max-width:700px){.hero::after{background:linear-gradient(0deg,var(--bg) 34%,transparent 75%),linear-gradient(90deg,var(--bg),transparent 12%,transparent 88%,var(--bg))}}
+#faq details{display:flow-root}
+@media(max-width:700px){.athena{float:none;display:block;width:42%;margin:0 auto 8px}.foot{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
