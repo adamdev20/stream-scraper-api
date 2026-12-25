@@ -247,13 +247,12 @@ main section{margin-bottom:56px}
 
 /* Hero lukisan dan footer */
 .art{align-self:stretch;min-height:460px;background:url(/docs/hero.jpg) center top/cover no-repeat;
--webkit-mask-image:radial-gradient(ellipse closest-side at 54% 46%,#000 55%,rgba(0,0,0,.78) 76%,rgba(0,0,0,.32) 92%,transparent 100%);
-mask-image:radial-gradient(ellipse closest-side at 54% 46%,#000 55%,rgba(0,0,0,.78) 76%,rgba(0,0,0,.32) 92%,transparent 100%);
+-webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent);
+mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent);
+-webkit-mask-composite:source-in;mask-composite:intersect;
 -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 @media(max-width:1000px){.hero{position:relative;isolation:isolate;padding-top:220px}
-.art{position:absolute;inset:0 0 auto;height:380px;min-height:0;z-index:-1;
--webkit-mask-image:radial-gradient(ellipse closest-side at 50% 44%,#000 50%,rgba(0,0,0,.75) 72%,rgba(0,0,0,.28) 90%,transparent 100%);
-mask-image:radial-gradient(ellipse closest-side at 50% 44%,#000 50%,rgba(0,0,0,.75) 72%,rgba(0,0,0,.28) 90%,transparent 100%)}}
+.art{position:absolute;inset:0 0 auto;height:380px;min-height:0;z-index:-1}}
 
 .foot{display:block;height:auto;text-align:left;margin:52px -28px -90px;padding:38px 28px 26px;border-top:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--top));color:var(--muted);font-size:13.5px;line-height:1.6}
 .fgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.9fr) minmax(0,1.2fr) minmax(0,1fr);gap:24px 32px;max-width:1100px;margin:0 auto}
