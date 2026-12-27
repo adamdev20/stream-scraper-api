@@ -70,6 +70,9 @@ app.get('/', (c) => {
         'GET /proxy?url=...&referer=...',
         'GET /api/stream/providers',
         'GET /api/stream/:provider/:action',
+        'GET /api/otakudesu/:action',
+        'GET /api/donghive/:action',
+        'GET /api/oploverz/:action',
         'GET /api/anime/:action',
         'GET /api/donghua/:action'
       ]
@@ -107,11 +110,13 @@ export function handleAppError(error: unknown, c: Context<AppBindings>): Respons
 
   const rawProvider =
     c.req.param('provider') ??
-    (c.req.path.startsWith('/api/anime/')
+    (c.req.path.startsWith('/api/otakudesu/') || c.req.path.startsWith('/api/anime/')
       ? 'otakudesu'
-      : c.req.path.startsWith('/api/donghua/')
+      : c.req.path.startsWith('/api/donghive/') || c.req.path.startsWith('/api/donghua/')
         ? 'donghive'
-        : undefined);
+        : c.req.path.startsWith('/api/oploverz/')
+          ? 'oploverz'
+          : undefined);
   const provider = rawProvider ? resolveProvider(rawProvider)?.id ?? rawProvider : undefined;
   const action = c.req.param('action');
 

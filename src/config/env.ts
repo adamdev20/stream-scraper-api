@@ -3,6 +3,8 @@ export interface Env {
   BASE_URL_OTAKUDESU?: string;
   /** Base URL sumber Donghive, dapat diganti tanpa mengubah kode. */
   BASE_URL_DONGHIVE?: string;
+  /** Base URL sumber Oploverz, dapat diganti tanpa mengubah kode. */
+  BASE_URL_OPLOVERZ?: string;
   /** Daftar hostname yang diizinkan untuk /proxy, dipisahkan koma. */
   ALLOWLIST_HOSTS?: string;
   /** URL endpoint proxy upstream (opsional). Mendukung placeholder {url} atau query ?url=. */
@@ -21,7 +23,8 @@ export interface Env {
 
 export const DEFAULT_BASE_URLS = {
   otakudesu: 'https://otakudesu.show',
-  donghive: 'https://donghive.vip'
+  donghive: 'https://donghive.vip',
+  oploverz: 'https://oploverz.am'
 } as const;
 
 export function normalizeBaseUrl(raw: string | undefined, fallback: string): string {
@@ -43,6 +46,10 @@ export function getOtakudesuBaseUrl(env: Env): string {
 
 export function getDonghiveBaseUrl(env: Env): string {
   return normalizeBaseUrl(env.BASE_URL_DONGHIVE, DEFAULT_BASE_URLS.donghive);
+}
+
+export function getOploverzBaseUrl(env: Env): string {
+  return normalizeBaseUrl(env.BASE_URL_OPLOVERZ, DEFAULT_BASE_URLS.oploverz);
 }
 
 export interface RateLimitConfig {

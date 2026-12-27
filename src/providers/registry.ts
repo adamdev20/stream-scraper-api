@@ -1,5 +1,6 @@
 import type { StreamProvider } from './types';
 import { donghiveProvider } from './donghive';
+import { oploverzProvider } from './oploverz';
 import { otakudesuProvider } from './otakudesu';
 
 /**
@@ -8,7 +9,11 @@ import { otakudesuProvider } from './otakudesu';
  * 2. Tambahkan instance provider ke array ini.
  * Core, cache, transport, dan route dinamis tidak perlu diubah.
  */
-const REGISTERED_PROVIDERS: readonly StreamProvider[] = [otakudesuProvider, donghiveProvider];
+const REGISTERED_PROVIDERS: readonly StreamProvider[] = [
+  otakudesuProvider,
+  donghiveProvider,
+  oploverzProvider
+];
 
 export function listProviders(): readonly StreamProvider[] {
   return REGISTERED_PROVIDERS;

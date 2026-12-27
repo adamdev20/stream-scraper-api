@@ -364,6 +364,109 @@ test('proxy: host desustream.com dipetakan ke origin Otakudesu', async () => {
   );
 });
 
+test('proxy: redirect hop ke host allowlist (desustream -> acefile) diikuti dengan aman', async () => {
+  const target = 'https://link.desustream.com/?id=abc';
+  const redirected = 'https://acefile.co/f/112560316/otakudesu-io_tani-10_1080p-mp4';
+
+  await withFetch(
+    async (url, headers) => {
+      assert.equal(headers.get('referer'), 'https://otakudesu.test/');
+      assert.equal(headers.get('origin'), 'https://otakudesu.test');
+      if (url === target) {
+        return new Response(null, {
+          status: 302,
+          headers: { location: redirected }
+        });
+      }
+      if (url === redirected) {
+        return new Response(
+          '<html><body><a href="https://acefile.co/f/112560316/file.mp4">download</a></body></html>',
+          { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }
+        );
+      }
+      throw new Error(`Unexpected fetch: ${url}`);
+    },
+    async (calls) => {
+      const res = await app.request(`/proxy?url=${encodeURIComponent(target)}`, {}, ENV);
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get('x-proxy-upstream-status'), '200');
+      assert.deepEqual(
+        calls.map((call) => call.url),
+        [target, redirected]
+      );
+      const body = await res.text();
+      assert.ok(
+        body.includes(
+          `/proxy?url=${encodeURIComponent('https://acefile.co/f/112560316/file.mp4')}&referer=${encodeURIComponent('https://otakudesu.test/')}`
+        )
+      );
+    }
+  );
+});
+
+test('proxy: redirect ke host di luar allowlist ditolak 403 FORBIDDEN_HOST', async () => {
+  const target = 'https://vik1ngf1le.online/f/abc';
+
+  await withFetch(
+    async (url) => {
+      assert.equal(url, target);
+      return new Response(null, {
+        status: 302,
+        headers: { location: 'https://evil.example/video.mp4' }
+      });
+    },
+    async (calls) => {
+      const res = await app.request(`/proxy?url=${encodeURIComponent(target)}`, {}, ENV);
+      assert.equal(res.status, 403);
+      assertCorsHeaders(res.headers);
+      const body = (await res.json()) as { ok: boolean; error?: { code: string } };
+      assert.equal(body.ok, false);
+      assert.equal(body.error?.code, 'FORBIDDEN_HOST');
+      assert.equal(calls.length, 1);
+    }
+  );
+});
+
+test('proxy: host embed/CDN baru dipetakan ke origin provider terkait', async () => {
+  const cases: Array<[string, string]> = [
+    ['https://myvidplay.com/e/abc', 'https://donghive.test'],
+    ['https://playmogo.com/e/abc', 'https://donghive.test'],
+    ['https://geo.dailymotion.com/player/x.html?video=1', 'https://donghive.test'],
+    ['https://player.odycdn.com/x.js', 'https://donghive.test'],
+    ['https://play.d.tube/?v=abc', 'https://donghive.test'],
+    ['https://morencius.com/embed/abc', 'https://donghive.test'],
+    ['https://i.doodcdn.io/x.png', 'https://donghive.test'],
+    ['https://odw7bf.dood.video/x', 'https://donghive.test'],
+    ['https://pixibay.cc/x.png', 'https://donghive.test'],
+    ['https://vik1ngf1le.online/f/abc', 'https://oploverz.test'],
+    ['https://oploverz.xin/info-marine', 'https://oploverz.test'],
+    ['https://vikingfile.com/f/abc', 'https://oploverz.test'],
+    ['https://acefile.co/f/1/file.mp4', 'https://otakudesu.test'],
+    ['https://filedon.co/embed/abc', 'https://otakudesu.test'],
+    ['https://player.abyssplayer.com/abc', 'https://otakudesu.test'],
+    ['https://iamcdn.net/player-v5/abyssplayer.js', 'https://otakudesu.test'],
+    ['https://cdnjs.cloudflare.com/ajax/libs/x.js', 'https://cdnjs.cloudflare.com']
+  ];
+
+  for (const [target, expectedOrigin] of cases) {
+    await withFetch(
+      async (url, headers) => {
+        assert.equal(url, target);
+        assert.equal(headers.get('origin'), expectedOrigin, target);
+        assert.equal(headers.get('referer'), `${expectedOrigin}/`, target);
+        return new Response('ok', {
+          status: 200,
+          headers: { 'content-type': 'application/octet-stream' }
+        });
+      },
+      async () => {
+        const res = await app.request(`/proxy?url=${encodeURIComponent(target)}`, {}, ENV);
+        assert.equal(res.status, 200, target);
+      }
+    );
+  }
+});
+
 test('CORS pada error 403/404/500 dan preflight OPTIONS 204', async () => {
   const forbidden = await app.request(
     `/proxy?url=${encodeURIComponent('https://evil.example/video.mp4')}`,

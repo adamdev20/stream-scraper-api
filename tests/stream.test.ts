@@ -79,15 +79,17 @@ test('Donghive server: serverId wajib https dan lolos allowlist', async () => {
   const allowedId = utf8ToBase64Url(
     JSON.stringify({ url: 'http://cdn.desustream.net/embed/1' })
   );
-  const allowed = await app.request(
-    `/api/stream/donghive/server?id=${encodeURIComponent(allowedId)}`,
-    {},
-    ENV
-  );
-  assert.equal(allowed.status, 200);
-  const allowedBody = (await allowed.json()) as ApiEnvelope<{ url: string }>;
-  assert.equal(allowedBody.ok, true);
-  assert.equal(allowedBody.data?.url, 'https://cdn.desustream.net/embed/1');
+  for (const path of ['/api/stream/donghive/server', '/api/donghive/server']) {
+    const allowed = await app.request(
+      `${path}?id=${encodeURIComponent(allowedId)}`,
+      {},
+      ENV
+    );
+    assert.equal(allowed.status, 200);
+    const allowedBody = (await allowed.json()) as ApiEnvelope<{ url: string }>;
+    assert.equal(allowedBody.ok, true);
+    assert.equal(allowedBody.data?.url, 'https://cdn.desustream.net/embed/1');
+  }
 
   const badId = utf8ToBase64Url('bukan-json');
   const bad = await app.request(
@@ -98,4 +100,40 @@ test('Donghive server: serverId wajib https dan lolos allowlist', async () => {
   assert.equal(bad.status, 400);
   const badBody = (await bad.json()) as ApiEnvelope;
   assert.equal(badBody.error?.code, 'INVALID_SERVER_ID');
+});
+
+test('Route utama provider /api/otakudesu dan alias /api/anime mengarah ke Otakudesu', async () => {
+  const html = `
+    <ul class="chivsrc">
+      <li>
+        <a href="https://otakudesu.test/anime/tokyo-revengers/">
+          <h2>Tokyo Revengers</h2>
+          <img data-src="/img/tokyo.jpg" />
+        </a>
+      </li>
+    </ul>
+  `;
+
+  await withFetch(
+    async () =>
+      new Response(html, {
+        status: 200,
+        headers: { 'content-type': 'text/html; charset=utf-8' }
+      }),
+    async () => {
+      for (const path of [
+        '/api/otakudesu/search?q=tokyo-revengers',
+        '/api/anime/search?q=tokyo-revengers'
+      ]) {
+        const res = await app.request(path, {}, ENV);
+        assert.equal(res.status, 200);
+        const body = (await res.json()) as ApiEnvelope<{
+          animeList: { title: string; animeId: string }[];
+        }>;
+        assert.equal(body.ok, true);
+        assert.equal(body.data?.animeList[0].title, 'Tokyo Revengers');
+        assert.equal(body.data?.animeList[0].animeId, 'tokyo-revengers');
+      }
+    }
+  );
 });

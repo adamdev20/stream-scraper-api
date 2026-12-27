@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { AppBindings } from '../app-env';
 import { assertAllowedUrl } from '../config/allowlist';
 import type { Env } from '../config/env';
-import { getDonghiveBaseUrl, getOtakudesuBaseUrl } from '../config/env';
+import { getDonghiveBaseUrl, getOtakudesuBaseUrl, getOploverzBaseUrl } from '../config/env';
 import { UpstreamBlockedError, UpstreamError, ValidationError } from '../core/errors';
 import { applyCorsHeaders } from '../core/response';
 import { HTML_ACCEPT, transportStream, type TransportStreamResult } from '../core/transport';
@@ -68,11 +68,45 @@ function isSameOrSubdomain(hostname: string, rootHostname: string): boolean {
   return hostname === rootHostname || hostname.endsWith(`.${rootHostname}`);
 }
 
-const DESUSTREAM_HOSTS = ['desustream.net', 'desustream.com'];
+const OTAKUDESU_EMBED_HOSTS = [
+  'desustream.net',
+  'desustream.com',
+  'filedon.co',
+  'abyssplayer.com',
+  'abyss.to',
+  'iamcdn.net',
+  'acefile.co'
+];
+const DONGHIVE_EMBED_HOSTS = [
+  'morencius.com',
+  'myvidplay.com',
+  'playmogo.com',
+  'dailymotion.com',
+  'dmcdn.net',
+  'dm-event.net',
+  'd.tube',
+  'odysee.com',
+  'odycdn.com',
+  'doodstream.com',
+  'doodcdn.io',
+  'dood.video',
+  'imgds.net',
+  'sxlzbz.com',
+  'antsyunboned.com',
+  'cloudatacdn.com',
+  'pixibay.cc'
+];
+const OPLOVERZ_EMBED_HOSTS = [
+  'upbolt.to',
+  'blogger.com',
+  'vik1ngf1le.online',
+  'oploverz.xin',
+  'vikingfile.com'
+];
 
-function isDesustreamHost(hostname: string): boolean {
+function isHostInGroup(hostname: string, roots: readonly string[]): boolean {
   const host = hostname.toLowerCase();
-  return DESUSTREAM_HOSTS.some((root) => isSameOrSubdomain(host, root));
+  return roots.some((root) => isSameOrSubdomain(host, root));
 }
 
 function resolveRefererAndOrigin(
@@ -92,15 +126,19 @@ function resolveRefererAndOrigin(
 
   const otakudesuBase = getOtakudesuBaseUrl(env);
   const donghiveBase = getDonghiveBaseUrl(env);
+  const oploverzBase = getOploverzBaseUrl(env);
   const host = target.hostname.toLowerCase();
   const otakudesuHost = getBaseHostname(otakudesuBase);
   const donghiveHost = getBaseHostname(donghiveBase);
+  const oploverzHost = getBaseHostname(oploverzBase);
 
   let origin = target.origin;
-  if (isDesustreamHost(host) || isSameOrSubdomain(host, otakudesuHost)) {
+  if (isHostInGroup(host, OTAKUDESU_EMBED_HOSTS) || isSameOrSubdomain(host, otakudesuHost)) {
     origin = getBaseOrigin(otakudesuBase);
-  } else if (isSameOrSubdomain(host, donghiveHost)) {
+  } else if (isHostInGroup(host, DONGHIVE_EMBED_HOSTS) || isSameOrSubdomain(host, donghiveHost)) {
     origin = getBaseOrigin(donghiveBase);
+  } else if (isHostInGroup(host, OPLOVERZ_EMBED_HOSTS) || isSameOrSubdomain(host, oploverzHost)) {
+    origin = getBaseOrigin(oploverzBase);
   }
 
   return { referer: `${origin}/`, origin };

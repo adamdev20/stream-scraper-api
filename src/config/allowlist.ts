@@ -1,5 +1,5 @@
 import type { Env } from './env';
-import { getDonghiveBaseUrl, getOtakudesuBaseUrl } from './env';
+import { getDonghiveBaseUrl, getOtakudesuBaseUrl, getOploverzBaseUrl } from './env';
 import { ForbiddenHostError } from '../core/errors';
 
 function normalizeHostPattern(raw: string): string {
@@ -29,7 +29,7 @@ function addHostWithSubdomains(target: Set<string>, hostname: string | null): vo
 
 /**
  * Daftar host/pattern yang diizinkan untuk /proxy:
- * - hostname + wildcard subdomain dari BASE_URL_OTAKUDESU dan BASE_URL_DONGHIVE
+ * - hostname + wildcard subdomain dari BASE_URL_OTAKUDESU, BASE_URL_DONGHIVE, dan BASE_URL_OPLOVERZ
  * - host/pattern tambahan dari ALLOWLIST_HOSTS (mis. desustream.net,*.desustream.net)
  */
 export function getAllowedHosts(env: Env): Set<string> {
@@ -37,6 +37,7 @@ export function getAllowedHosts(env: Env): Set<string> {
 
   addHostWithSubdomains(allowed, extractHostname(getOtakudesuBaseUrl(env)));
   addHostWithSubdomains(allowed, extractHostname(getDonghiveBaseUrl(env)));
+  addHostWithSubdomains(allowed, extractHostname(getOploverzBaseUrl(env)));
 
   const external = (env.ALLOWLIST_HOSTS ?? '')
     .split(',')

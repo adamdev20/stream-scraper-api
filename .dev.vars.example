@@ -3,7 +3,8 @@
 
 BASE_URL_OTAKUDESU=https://otakudesu.show
 BASE_URL_DONGHIVE=https://donghive.vip
-ALLOWLIST_HOSTS=otakudesu.show,otakudesu.cloud,otakudesu.best,donghive.vip,donghub.vip,www.donghive.vip,desustream.com,*.desustream.com,desustream.net,*.desustream.net,1.bp.blogspot.com,*.bp.blogspot.com,cdn.odcloud.net,*.odcloud.net,filedon.co,googlevideo.com,*.googlevideo.com
+BASE_URL_OPLOVERZ=https://oploverz.am
+ALLOWLIST_HOSTS=otakudesu.show,otakudesu.cloud,otakudesu.best,donghive.vip,donghub.vip,www.donghive.vip,oploverz.am,oploverz.xin,*.oploverz.xin,desustream.com,*.desustream.com,desustream.net,*.desustream.net,1.bp.blogspot.com,*.bp.blogspot.com,cdn.odcloud.net,*.odcloud.net,filedon.co,*.filedon.co,googlevideo.com,*.googlevideo.com,upbolt.to,*.upbolt.to,wp.com,*.wp.com,blogger.com,*.blogger.com,acefile.co,*.acefile.co,vik1ngf1le.online,*.vik1ngf1le.online,vikingfile.com,*.vikingfile.com,dailymotion.com,*.dailymotion.com,dmcdn.net,*.dmcdn.net,dm-event.net,*.dm-event.net,mega.nz,*.mega.nz,morencius.com,*.morencius.com,odysee.com,*.odysee.com,odycdn.com,*.odycdn.com,d.tube,*.d.tube,abyssplayer.com,*.abyssplayer.com,abyss.to,*.abyss.to,iamcdn.net,*.iamcdn.net,myvidplay.com,*.myvidplay.com,playmogo.com,*.playmogo.com,doodstream.com,*.doodstream.com,doodcdn.io,*.doodcdn.io,dood.video,*.dood.video,imgds.net,*.imgds.net,sxlzbz.com,*.sxlzbz.com,antsyunboned.com,*.antsyunboned.com,cloudatacdn.com,*.cloudatacdn.com,pixibay.cc,*.pixibay.cc,d2pf0ys5xus6n.cloudfront.net,cdnjs.cloudflare.com,challenges.cloudflare.com,static.cloudflareinsights.com,fonts.googleapis.com,fonts.gstatic.com,www.google.com,www.gstatic.com,chrome.google.com,imasdk.googleapis.com,youtube.googleapis.com,video.google.com,i9.ytimg.com,cdn.jsdelivr.net,unpkg.com,www.googletagmanager.com,mc.yandex.ru,narrow-wilson.s3.eu-west-par.io.cloud.ovh.net
 
 # Rate limit per IP (opsional; default 180 API / 900 proxy per 60 detik).
 # RATE_LIMIT_ENABLED=true

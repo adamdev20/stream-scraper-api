@@ -126,11 +126,18 @@ export function createStreamRoutes(): Hono<AppBindings> {
   app.get('/api/stream/:provider/:action', (c) => handleStreamRequest(c));
   app.post('/api/stream/:provider/:action', (c) => handleStreamRequest(c));
 
-  // Alias lama stream.adamsnyder.my.id
+  // Alias lama / pengelompokan: anime = Otakudesu, donghua = Donghive.
   app.get('/api/anime/:action', (c) => handleStreamRequest(c, 'otakudesu'));
   app.post('/api/anime/:action', (c) => handleStreamRequest(c, 'otakudesu'));
   app.get('/api/donghua/:action', (c) => handleStreamRequest(c, 'donghive'));
   app.post('/api/donghua/:action', (c) => handleStreamRequest(c, 'donghive'));
+  // Route utama per provider.
+  app.get('/api/otakudesu/:action', (c) => handleStreamRequest(c, 'otakudesu'));
+  app.post('/api/otakudesu/:action', (c) => handleStreamRequest(c, 'otakudesu'));
+  app.get('/api/donghive/:action', (c) => handleStreamRequest(c, 'donghive'));
+  app.post('/api/donghive/:action', (c) => handleStreamRequest(c, 'donghive'));
+  app.get('/api/oploverz/:action', (c) => handleStreamRequest(c, 'oploverz'));
+  app.post('/api/oploverz/:action', (c) => handleStreamRequest(c, 'oploverz'));
 
   return app;
 }

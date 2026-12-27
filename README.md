@@ -1,6 +1,6 @@
 # stream-scraper-api
 
-API scraper multi-provider untuk web streaming **anime (Otakudesu)** dan **donghua (Donghive)** yang berjalan di **Cloudflare Workers**. Project ini menyediakan endpoint JSON siap pakai untuk aplikasi frontend, sekaligus **proxy media** (`/proxy`) untuk video, iframe/player, playlist `.m3u8`, manifest DASH `.mpd`, dan gambar yang sering terkena hotlink protection, CORS, atau blokir `X-Frame-Options`/CSP.
+API scraper multi-provider untuk web streaming **anime (Otakudesu, Oploverz)** dan **donghua (Donghive)** yang berjalan di **Cloudflare Workers**. Project ini menyediakan endpoint JSON siap pakai untuk aplikasi frontend, sekaligus **proxy media** (`/proxy`) untuk video, iframe/player, playlist `.m3u8`, manifest DASH `.mpd`, dan gambar yang sering terkena hotlink protection, CORS, atau blokir `X-Frame-Options`/CSP.
 
 Dibangun dengan:
 
@@ -38,15 +38,16 @@ Dibangun dengan:
 ## Fitur Utama
 
 ### 1. Multi-provider berbasis registry
-- Provider aktif saat ini: **`otakudesu`** (alias `anime`) dan **`donghive`** (alias `donghua`).
+- Provider aktif saat ini: **`otakudesu`** (alias `anime`), **`donghive`** (alias `donghua`), dan **`oploverz`**.
 - Semua provider mengikuti kontrak `StreamProvider` yang sama (`src/providers/types.ts`), sehingga penambahan sumber baru tidak perlu mengubah core, cache, transport, maupun route.
 - Daftar provider dan aksi yang didukung bisa dicek lewat endpoint `/api/stream/providers`.
 
 ### 2. Domain sumber sepenuhnya dari environment
 - Base URL Otakudesu dibaca dari `BASE_URL_OTAKUDESU`.
 - Base URL Donghive dibaca dari `BASE_URL_DONGHIVE`.
+- Base URL Oploverz dibaca dari `BASE_URL_OPLOVERZ`.
 - Tidak ada domain sumber yang di-hardcode di logic route/parser. Jika domain sumber pindah, cukup ubah environment variable.
-- Semua URL hasil parsing (`poster`, `otakudesuUrl`, `donghiveUrl`, `sourceUrl`, dll.) dibentuk mengikuti base URL aktif.
+- Semua URL hasil parsing (`poster`, `otakudesuUrl`, `donghiveUrl`, `oploverzUrl`, `sourceUrl`, dll.) dibentuk mengikuti base URL aktif.
 - Nilai fallback default hanya disimpan terpusat di `src/config/env.ts`.
 
 ### 3. Cache berlapis dengan stale fallback
@@ -76,7 +77,7 @@ Dibangun dengan:
 - Error selalu dikembalikan sebagai JSON dengan header CORS lengkap.
 
 ### 6. Allowlist dinamis dengan wildcard
-- Hostname dan subdomain dari `BASE_URL_OTAKUDESU` & `BASE_URL_DONGHIVE` otomatis diizinkan.
+- Hostname dan subdomain dari `BASE_URL_OTAKUDESU`, `BASE_URL_DONGHIVE`, & `BASE_URL_OPLOVERZ` otomatis diizinkan.
 - Host tambahan bisa diberikan lewat `ALLOWLIST_HOSTS` (dipisahkan koma), mendukung pola wildcard `*.contoh.com`.
 - Hanya URL `https:` yang diizinkan.
 - Host di luar allowlist → `403 FORBIDDEN_HOST` (JSON + CORS).
@@ -85,13 +86,15 @@ Dibangun dengan:
 - Jika query `?referer=` kosong, proxy menentukan `Referer`/`Origin` otomatis:
   - Host `desustream.net` / `*.desustream.net` dan `desustream.com` / `*.desustream.com` serta host Otakudesu → origin Otakudesu dari env.
   - Host Donghive dan subdomainnya → origin Donghive dari env.
+  - Host Oploverz, `upbolt.to`, dan `blogger.com` (termasuk subdomainnya) → origin Oploverz dari env.
 - `?referer=` eksplisit tetap didukung dan divalidasi sebagai URL valid.
 
 ### 8. Normalisasi data & parser tahan perubahan
-- **Judul Donghive** dibersihkan dari tab/newline berlebih, spasi ganda, dan segmen duplikat (termasuk pola judul yang terulang dengan sufiks episode).
+- **Judul Donghive & Oploverz** dibersihkan dari tab/newline berlebih, spasi ganda, dan segmen duplikat (termasuk pola judul yang terulang dengan sufiks episode).
 - **Sinopsis** (`synopsis.paragraphList`) diekstrak dengan helper bersama `src/core/html.ts`, mendukung fallback selector dan pemisah `<br>`/baris baru.
 - **Placeholder episode Otakudesu** (`pembatas-episode-*`, mis. divider "Episode 1–900 dalam proses") difilter dari `episodeList` sehingga tidak muncul sebagai episode yang tidak bisa dibuka.
-- Field URL dinormalisasi menjadi absolut berdasarkan base URL aktif, dengan alias kompatibilitas (`sourceUrl`, `otakudesuUrl`/`donghiveUrl`).
+- **Daftar episode Oploverz** dideduplikasi berdasarkan `episodeId`, dan mirror base64 (`<iframe src=...>`) didecode menjadi URL https.
+- Field URL dinormalisasi menjadi absolut berdasarkan base URL aktif, dengan alias kompatibilitas (`sourceUrl`, `otakudesuUrl`/`donghiveUrl`/`oploverzUrl`).
 - Respons menyertakan field `legacy` di level atas (`pagination`, `query`, `genreId`) agar kompatibel dengan client lama.
 
 ### 9. Validasi input & CORS menyeluruh
@@ -100,7 +103,8 @@ Dibangun dengan:
 - Semua response—termasuk `4xx`, `5xx`, `403`, `404`, error tak terduga, dan preflight `OPTIONS`—membawa header CORS lengkap.
 
 ### 10. Kompatibilitas endpoint lama
-- Alias lama `/api/anime/:action` (Otakudesu) dan `/api/donghua/:action` (Donghive) tetap tersedia.
+- Route utama per provider: `/api/otakudesu/:action`, `/api/donghive/:action`, dan `/api/oploverz/:action`.
+- Pengelompokan/alias lama `/api/anime/:action` (Otakudesu) dan `/api/donghua/:action` (Donghive) tetap tersedia.
 - Alias proxy gambar lama `/api/stream/donghua/image`, `/api/stream/donghive/image`, `/api/donghua/image` tetap berfungsi.
 
 ---
@@ -118,7 +122,7 @@ Hono app (src/index.ts)
   └─ /api/stream/... ........ validasi Zod → cache → provider.execute()
                                    │
                                    ▼
-                         Provider (Otakudesu / Donghive)
+                         Provider (Otakudesu / Donghive / Oploverz)
                                    │
                                    ▼
                          src/core/transport.ts
@@ -141,10 +145,16 @@ Base URL contoh: `https://<domain-anda>` (lokal: `http://localhost:8787`).
 | `GET` | `/api/stream/providers` | Daftar provider lengkap (id, nama, deskripsi, alias, baseUrl, actions) |
 | `GET` | `/api/stream/:provider/:action` | Endpoint dinamis untuk semua provider & aksi |
 | `POST` | `/api/stream/:provider/:action` | Sama seperti di atas, parameter boleh dikirim via body JSON/form |
-| `GET` | `/api/anime/:action` | Alias lama untuk provider `otakudesu` |
-| `POST` | `/api/anime/:action` | Alias lama untuk provider `otakudesu` |
-| `GET` | `/api/donghua/:action` | Alias lama untuk provider `donghive` |
-| `POST` | `/api/donghua/:action` | Alias lama untuk provider `donghive` |
+| `GET` | `/api/otakudesu/:action` | Route utama provider `otakudesu` |
+| `POST` | `/api/otakudesu/:action` | Route utama provider `otakudesu`, parameter boleh via body JSON/form |
+| `GET` | `/api/donghive/:action` | Route utama provider `donghive` |
+| `POST` | `/api/donghive/:action` | Route utama provider `donghive`, parameter boleh via body JSON/form |
+| `GET` | `/api/oploverz/:action` | Route utama provider `oploverz` |
+| `POST` | `/api/oploverz/:action` | Route utama provider `oploverz`, parameter boleh via body JSON/form |
+| `GET` | `/api/anime/:action` | Alias pengelompokan untuk provider `otakudesu` |
+| `POST` | `/api/anime/:action` | Alias pengelompokan untuk provider `otakudesu` |
+| `GET` | `/api/donghua/:action` | Alias pengelompokan untuk provider `donghive` |
+| `POST` | `/api/donghua/:action` | Alias pengelompokan untuk provider `donghive` |
 | `GET` | `/proxy?url=...&referer=...` | Proxy video/iframe/gambar/playlist `.m3u8`/manifest `.mpd`/HTML |
 | `GET` | `/api/stream/donghua/image` | Alias proxy gambar (selalu mode gambar) |
 | `GET` | `/api/stream/donghive/image` | Alias proxy gambar (selalu mode gambar) |
@@ -163,30 +173,43 @@ curl https://<domain-anda>/health
 # Daftar provider
 curl https://<domain-anda>/api/stream/providers
 
-# Home Otakudesu (bentuk baru)
-curl "https://<domain-anda>/api/stream/otakudesu/home"
+# Home Otakudesu
+curl "https://<domain-anda>/api/otakudesu/home"
 
-# Home Otakudesu via alias lama
+# Home Otakudesu via pengelompokan lama
 curl "https://<domain-anda>/api/anime/home"
 
-# Home Donghive via alias lama
+# Home Donghive
+curl "https://<domain-anda>/api/donghive/home"
+
+# Home Donghive via pengelompokan lama
 curl "https://<domain-anda>/api/donghua/home"
 
-# Cari anime
-curl "https://<domain-anda>/api/anime/search?q=tokyo%20revengers"
+# Home Oploverz
+curl "https://<domain-anda>/api/oploverz/home"
 
-# Detail anime
-curl "https://<domain-anda>/api/anime/detail?id=tokyo-revs-sanhen-sub-indo"
+# Cari anime Otakudesu
+curl "https://<domain-anda>/api/otakudesu/search?q=tokyo%20revengers"
 
-# Detail donghua (id = slug)
-curl "https://<domain-anda>/api/donghua/detail?id=warriors-brisk-in-snow-episode-04-subtitle-indonesia"
+# Detail anime Otakudesu
+curl "https://<domain-anda>/api/otakudesu/detail?id=tokyo-revs-sanhen-sub-indo"
 
-# Episode, lalu server
-curl "https://<domain-anda>/api/anime/episode?id=tkrvgs-s4-episode-12-sub-indo"
-curl "https://<domain-anda>/api/anime/server?id=<SERVER_ID>"
+# Detail donghua Donghive (id = slug)
+curl "https://<domain-anda>/api/donghive/detail?id=warriors-brisk-in-snow-episode-04-subtitle-indonesia"
+
+# Detail anime Oploverz (id = slug seri atau slug episode)
+curl "https://<domain-anda>/api/oploverz/detail?id=one-piece"
+
+# Episode, lalu server Otakudesu
+curl "https://<domain-anda>/api/otakudesu/episode?id=tkrvgs-s4-episode-12-sub-indo"
+curl "https://<domain-anda>/api/otakudesu/server?id=<SERVER_ID>"
+
+# Episode & server Oploverz
+curl "https://<domain-anda>/api/oploverz/episode?id=one-piece-episode-1180-subtitle-indonesia"
+curl "https://<domain-anda>/api/oploverz/server?id=<SERVER_ID>"
 
 # POST JSON (parameter juga bisa lewat query)
-curl -X POST "https://<domain-anda>/api/anime/detail" \
+curl -X POST "https://<domain-anda>/api/otakudesu/detail" \
   -H "Content-Type: application/json" \
   -d '{"id":"tokyo-revs-sanhen-sub-indo"}'
 
@@ -203,10 +226,11 @@ curl "https://<domain-anda>/proxy?url=https%3A%2F%2Fdonghive.vip%2Fwp-content%2F
 
 ### Ringkasan provider
 
-| Provider | ID | Alias URL | Base URL env | Sumber |
+| Provider | ID | Pengelompokan URL | Base URL env | Sumber |
 | --- | --- | --- | --- | --- |
 | Otakudesu | `otakudesu` | `anime` | `BASE_URL_OTAKUDESU` | Streaming anime subtitle Indonesia |
 | Donghive | `donghive` | `donghua` | `BASE_URL_DONGHIVE` | Streaming donghua subtitle Indonesia |
+| Oploverz | `oploverz` | - | `BASE_URL_OPLOVERZ` | Streaming anime subtitle Indonesia |
 
 ### Aksi Otakudesu
 
@@ -238,7 +262,23 @@ curl "https://<domain-anda>/proxy?url=https%3A%2F%2Fdonghive.vip%2Fwp-content%2F
 | `episode` | `id` (atau `episodeId`/`slug`) | `page` | Detail episode, server, download |
 | `server` | `id` (atau `serverId`) | - | Info server dari `serverId` |
 
-> Catatan: provider akan mengembalikan `ACTION_NOT_SUPPORTED` (404) jika aksi tidak tersedia untuk provider tersebut.
+### Aksi Oploverz
+
+| Aksi | Parameter wajib | Parameter opsional | Keterangan |
+| --- | --- | --- | --- |
+| `home` | - | `page` | Home: daftar `ongoing` dan `completed` (diambil dari halaman listing `/anime/?status=...&order=update`) |
+| `ongoing` | - | `page` | Daftar anime ongoing + `pagination` |
+| `completed` | - | `page` | Daftar anime completed + `pagination` |
+| `schedule` | - | `page` | Jadwal rilis per hari dari `/jadwal-rilis/` |
+| `search` | `q` (atau `query`/`s`) | `page` | Pencarian anime + `pagination` |
+| `detail` | `id` (atau `animeId`/`slug`) | `page` | Detail anime + `synopsis.paragraphList`, episode, rekomendasi; slug episode otomatis diarahkan ke seri induknya |
+| `episode` | `id` (atau `episodeId`/`slug`) | `page` | Detail episode, mirror server, download per format/quality |
+| `server` | `id` (atau `serverId`) | - | Decode `serverId` menjadi URL mirror https yang lolos allowlist |
+| `genre` | `id` (atau `genreId`) | `page` | Daftar anime per genre + `pagination` |
+| `genres` | - | `page` | Daftar genre dari filter `/anime/list-mode/` |
+| `list` | - | `page` | Daftar semua anime dikelompokkan per huruf |
+
+> Catatan: provider akan mengembalikan `ACTION_NOT_SUPPORTED` (404) jika aksi tidak tersedia untuk provider tersebut. Oploverz tidak memiliki aksi `batch`.
 
 ---
 
@@ -482,10 +522,13 @@ Jika `referer` kosong, `Referer` dan `Origin` ditentukan otomatis berdasarkan ho
 
 | Host target | Origin/Referer otomatis |
 | --- | --- |
-| `desustream.net`, `*.desustream.net`, `desustream.com`, `*.desustream.com` | Origin `BASE_URL_OTAKUDESU` |
+| `desustream.net`, `*.desustream.net`, `desustream.com`, `*.desustream.com`, `filedon.co`, `*.filedon.co`, `abyssplayer.com`, `*.abyssplayer.com`, `abyss.to`, `*.abyss.to`, `iamcdn.net`, `*.iamcdn.net`, `acefile.co`, `*.acefile.co` | Origin `BASE_URL_OTAKUDESU` |
 | Host/Subdomain `BASE_URL_OTAKUDESU` | Origin `BASE_URL_OTAKUDESU` |
+| `morencius.com`, `*.morencius.com`, `myvidplay.com`, `*.myvidplay.com`, `playmogo.com`, `*.playmogo.com`, `dailymotion.com`, `*.dailymotion.com`, `dmcdn.net`, `*.dmcdn.net`, `dm-event.net`, `*.dm-event.net`, `d.tube`, `*.d.tube`, `odysee.com`, `*.odysee.com`, `odycdn.com`, `*.odycdn.com`, `doodstream.com`, `*.doodstream.com`, `doodcdn.io`, `*.doodcdn.io`, `dood.video`, `*.dood.video`, `imgds.net`, `*.imgds.net`, `sxlzbz.com`, `*.sxlzbz.com`, `antsyunboned.com`, `*.antsyunboned.com`, `cloudatacdn.com`, `*.cloudatacdn.com`, `pixibay.cc`, `*.pixibay.cc` | Origin `BASE_URL_DONGHIVE` |
 | Host/Subdomain `BASE_URL_DONGHIVE` | Origin `BASE_URL_DONGHIVE` |
-| Host lain di allowlist | Origin host target itu sendiri |
+| `upbolt.to`, `*.upbolt.to`, `blogger.com`, `*.blogger.com`, `vik1ngf1le.online`, `*.vik1ngf1le.online`, `oploverz.xin`, `*.oploverz.xin`, `vikingfile.com`, `*.vikingfile.com` | Origin `BASE_URL_OPLOVERZ` |
+| Host/Subdomain `BASE_URL_OPLOVERZ` | Origin `BASE_URL_OPLOVERZ` |
+| Host lain di allowlist (mis. subresource Google/Cloudflare/Dood CDN) | Origin host target itu sendiri |
 
 ### Deteksi jenis target
 
@@ -575,7 +618,8 @@ Allowlist otomatis berisi:
 
 1. Hostname `BASE_URL_OTAKUDESU` + `*.hostname`
 2. Hostname `BASE_URL_DONGHIVE` + `*.hostname`
-3. Semua entri `ALLOWLIST_HOSTS` (dipisahkan koma), masing-masing bisa berupa:
+3. Hostname `BASE_URL_OPLOVERZ` + `*.hostname`
+4. Semua entri `ALLOWLIST_HOSTS` (dipisahkan koma), masing-masing bisa berupa:
    - host persis, mis. `desustream.net`
    - wildcard subdomain, mis. `*.desustream.net` (cocok untuk semua subdomain, tidak termasuk root domain)
 
@@ -588,7 +632,7 @@ Aturan tambahan:
 Nilai default di `wrangler.jsonc` saat ini:
 
 ```jsonc
-"ALLOWLIST_HOSTS": "otakudesu.show,otakudesu.cloud,otakudesu.best,donghive.vip,donghub.vip,www.donghive.vip,desustream.com,*.desustream.com,desustream.net,*.desustream.net,1.bp.blogspot.com,*.bp.blogspot.com,cdn.odcloud.net,*.odcloud.net,filedon.co,googlevideo.com,*.googlevideo.com"
+"ALLOWLIST_HOSTS": "otakudesu.show,otakudesu.cloud,otakudesu.best,donghive.vip,donghub.vip,www.donghive.vip,oploverz.am,oploverz.xin,*.oploverz.xin,desustream.com,*.desustream.com,desustream.net,*.desustream.net,1.bp.blogspot.com,*.bp.blogspot.com,cdn.odcloud.net,*.odcloud.net,filedon.co,*.filedon.co,googlevideo.com,*.googlevideo.com,upbolt.to,*.upbolt.to,wp.com,*.wp.com,blogger.com,*.blogger.com,acefile.co,*.acefile.co,vik1ngf1le.online,*.vik1ngf1le.online,vikingfile.com,*.vikingfile.com,dailymotion.com,*.dailymotion.com,dmcdn.net,*.dmcdn.net,dm-event.net,*.dm-event.net,mega.nz,*.mega.nz,morencius.com,*.morencius.com,odysee.com,*.odysee.com,odycdn.com,*.odycdn.com,d.tube,*.d.tube,abyssplayer.com,*.abyssplayer.com,abyss.to,*.abyss.to,iamcdn.net,*.iamcdn.net,myvidplay.com,*.myvidplay.com,playmogo.com,*.playmogo.com,doodstream.com,*.doodstream.com,doodcdn.io,*.doodcdn.io,dood.video,*.dood.video,imgds.net,*.imgds.net,sxlzbz.com,*.sxlzbz.com,antsyunboned.com,*.antsyunboned.com,cloudatacdn.com,*.cloudatacdn.com,pixibay.cc,*.pixibay.cc,d2pf0ys5xus6n.cloudfront.net,cdnjs.cloudflare.com,challenges.cloudflare.com,static.cloudflareinsights.com,fonts.googleapis.com,fonts.gstatic.com,www.google.com,www.gstatic.com,chrome.google.com,imasdk.googleapis.com,youtube.googleapis.com,video.google.com,i9.ytimg.com,cdn.jsdelivr.net,unpkg.com,www.googletagmanager.com,mc.yandex.ru,narrow-wilson.s3.eu-west-par.io.cloud.ovh.net"
 ```
 
 > Jika menemukan host CDN/poster/player baru yang diblokir `FORBIDDEN_HOST`, cukup tambahkan host/pattern tersebut ke `ALLOWLIST_HOSTS` (env/wrangler), tanpa mengubah kode logic.
@@ -599,7 +643,7 @@ Nilai default di `wrangler.jsonc` saat ini:
 
 ### Aturan umum
 - Semua URL gambar/halaman dinormalisasi menjadi absolut terhadap base URL aktif provider.
-- Field alias `sourceUrl` ditambahkan di samping `otakudesuUrl` / `donghiveUrl` untuk memudahkan konsumen generik.
+- Field alias `sourceUrl` ditambahkan di samping `otakudesuUrl` / `donghiveUrl` / `oploverzUrl` untuk memudahkan konsumen generik.
 - `synopsis` selalu berbentuk:
   ```json
   { "paragraphList": ["paragraf 1", "paragraf 2"] }
@@ -621,6 +665,15 @@ Nilai default di `wrangler.jsonc` saat ini:
   - Entri placeholder `pembatas-episode-*` pada daftar episode difilter di normalizer agar tidak dikirim ke client.
 - **Poster**: dinormalisasi dengan base URL aktif.
 - **Batch**: daftar download dan URL dinormalisasi.
+
+### Oploverz
+- **Judul**: dibersihkan dari tab/newline, spasi ganda, dan segmen duplikat (mis. `.tt` dan `h2` berisi judul yang sama).
+- **Home**: mengambil halaman listing ongoing dan completed agar bentuk `data.ongoing` / `data.completed` sama dengan provider lain.
+- **Detail**: mem-parsing `.animefull`, `.spe`, `.genxed`, sinopsis `.synp .entry-content`, `.eplister li` (dideduplikasi berdasarkan `episodeId`), dan kartu rekomendasi. Jika `id` berupa slug episode, halaman episode dibuka lalu diarahkan ke halaman seri induknya (`requestedEpisodeId` dipertahankan).
+- **Episode**: `select.mirror option` berisi base64 `<iframe src=...>` yang di-decode menjadi URL mirror https; `serverId` memakai payload base64url `{ url, title }` dan divalidasi allowlist saat `/server`. Download dikelompokkan per format + quality (mis. `mkv 480p`) dengan daftar host (`GD`, `VIKING`, dll.).
+- **Genre & daftar**: `genres` diambil dari filter `.quickfilter input[name="genre[]"]` pada `/anime/list-mode/`; `list` mem-parsing grup `.soralist .blix` dan tautan `a.series`.
+- **Pagination**: mendukung `.pagination` (search, genre) dan `.hpage` (listing ongoing/completed).
+- **Proxy**: host mirror Oploverz (`upbolt.to`, `blogger.com`), host download/redirect (`vik1ngf1le.online` → `oploverz.xin`, `vikingfile.com`), dan poster WordPress (`*.wp.com`) sudah masuk contoh allowlist; referer/origin host mirror & redirect dipetakan ke origin `BASE_URL_OPLOVERZ`.
 
 ---
 
@@ -658,6 +711,7 @@ Karena `Content-Range`, `Accept-Ranges`, `Content-Length`, dan `Content-Type` di
 | --- | --- | --- | --- |
 | `BASE_URL_OTAKUDESU` | Tidak | `https://otakudesu.show` | Base URL sumber Otakudesu; host + subdomain otomatis masuk allowlist |
 | `BASE_URL_DONGHIVE` | Tidak | `https://donghive.vip` | Base URL sumber Donghive; host + subdomain otomatis masuk allowlist |
+| `BASE_URL_OPLOVERZ` | Tidak | `https://oploverz.am` | Base URL sumber Oploverz; host + subdomain otomatis masuk allowlist |
 | `ALLOWLIST_HOSTS` | Tidak | lihat `wrangler.jsonc` | Daftar host/pattern tambahan untuk `/proxy`, dipisahkan koma |
 | `UPSTREAM_PROXY_URL` | Tidak | - | URL proxy upstream fallback; mendukung `{url}` atau `?url=` |
 | `UPSTREAM_PROXY_TOKEN` | Tidak | - | Bearer token untuk proxy upstream (opsional) |
@@ -678,7 +732,8 @@ Contoh `.dev.vars`:
 ```dotenv
 BASE_URL_OTAKUDESU=https://otakudesu.show
 BASE_URL_DONGHIVE=https://donghive.vip
-ALLOWLIST_HOSTS=otakudesu.show,otakudesu.cloud,otakudesu.best,donghive.vip,donghub.vip,www.donghive.vip,desustream.com,*.desustream.com,desustream.net,*.desustream.net,1.bp.blogspot.com,*.bp.blogspot.com,cdn.odcloud.net,*.odcloud.net,filedon.co,googlevideo.com,*.googlevideo.com
+BASE_URL_OPLOVERZ=https://oploverz.am
+ALLOWLIST_HOSTS=otakudesu.show,otakudesu.cloud,otakudesu.best,donghive.vip,donghub.vip,www.donghive.vip,oploverz.am,oploverz.xin,*.oploverz.xin,desustream.com,*.desustream.com,desustream.net,*.desustream.net,1.bp.blogspot.com,*.bp.blogspot.com,cdn.odcloud.net,*.odcloud.net,filedon.co,*.filedon.co,googlevideo.com,*.googlevideo.com,upbolt.to,*.upbolt.to,wp.com,*.wp.com,blogger.com,*.blogger.com,acefile.co,*.acefile.co,vik1ngf1le.online,*.vik1ngf1le.online,vikingfile.com,*.vikingfile.com,dailymotion.com,*.dailymotion.com,dmcdn.net,*.dmcdn.net,dm-event.net,*.dm-event.net,mega.nz,*.mega.nz,morencius.com,*.morencius.com,odysee.com,*.odysee.com,odycdn.com,*.odycdn.com,d.tube,*.d.tube,abyssplayer.com,*.abyssplayer.com,abyss.to,*.abyss.to,iamcdn.net,*.iamcdn.net,myvidplay.com,*.myvidplay.com,playmogo.com,*.playmogo.com,doodstream.com,*.doodstream.com,doodcdn.io,*.doodcdn.io,dood.video,*.dood.video,imgds.net,*.imgds.net,sxlzbz.com,*.sxlzbz.com,antsyunboned.com,*.antsyunboned.com,cloudatacdn.com,*.cloudatacdn.com,pixibay.cc,*.pixibay.cc,d2pf0ys5xus6n.cloudfront.net,cdnjs.cloudflare.com,challenges.cloudflare.com,static.cloudflareinsights.com,fonts.googleapis.com,fonts.gstatic.com,www.google.com,www.gstatic.com,chrome.google.com,imasdk.googleapis.com,youtube.googleapis.com,video.google.com,i9.ytimg.com,cdn.jsdelivr.net,unpkg.com,www.googletagmanager.com,mc.yandex.ru,narrow-wilson.s3.eu-west-par.io.cloud.ovh.net
 # UPSTREAM_PROXY_URL=https://proxy.example.com/?url=
 # UPSTREAM_PROXY_TOKEN=
 ```
@@ -707,7 +762,8 @@ Uji cepat lokal:
 
 ```bash
 curl http://localhost:8787/health
-curl http://localhost:8787/api/donghua/home
+curl http://localhost:8787/api/donghive/home
+curl http://localhost:8787/api/oploverz/home
 curl "http://localhost:8787/proxy?url=https%3A%2F%2Fdonghive.vip%2Fwp-content%2Fuploads%2F2026%2F12%2FWarriors-Brisk-in-Snow-768x1152.jpg"
 ```
 
@@ -728,11 +784,12 @@ Script yang tersedia di `package.json`:
 
 Cakupan test saat ini:
 
-- **Allowlist** (`tests/allowlist.test.ts`): host dinamis dari `BASE_URL_*`, wildcard `*.desustream.com`/`*.desustream.net`, penolakan `http:` dan host asing, serta perubahan base URL via env.
+- **Allowlist** (`tests/allowlist.test.ts`): host dinamis dari `BASE_URL_*`, wildcard `*.desustream.com`/`*.desustream.net`, host embed/CDN/redirect baru (Dailymotion, DoodStream, Odysee, DTube, Abyss, Viking, Acefile, subresource embed), penolakan `http:` dan host asing, serta perubahan base URL via env.
 - **Cache** (`tests/cache.test.ts`): request bersamaan dengan key sama hanya memanggil loader sekali.
 - **Dokumentasi** (`tests/docs.test.ts`): `GET /` mengarahkan browser ke `/docs/`.
 - **Parser** (`tests/parsers.test.ts`): normalisasi judul Donghive + `synopsis.paragraphList`, sinopsis & daftar episode Otakudesu, deduplikasi episode/placeholder, pencarian Otakudesu, serta normalisasi URL mirror/server Donghive (wajib https).
-- **Proxy** (`tests/proxy.test.ts`): strip `X-Frame-Options` + CSP sandbox, rewrite HTML (`src`/`href`/`poster`, decode `&amp;`), proxy video (`Range`/`If-Range`, `206`, `.m4s`), rewrite `.m3u8` dan manifest DASH `.mpd`, cache gambar (termasuk URL tanpa ekstensi), referer otomatis `desustream.com`/`.net`, CORS pada error & preflight.
+- **Oploverz** (`tests/oploverz.test.ts`): parser kartu/home/pagination, jadwal, genre, daftar semua anime, detail + deduplikasi episode, episode + mirror/download, fallback detail slug episode, query search + pagination, allowlist server, dan referer/origin proxy mirror.
+- **Proxy** (`tests/proxy.test.ts`): strip `X-Frame-Options` + CSP sandbox, rewrite HTML (`src`/`href`/`poster`, decode `&amp;`), proxy video (`Range`/`If-Range`, `206`, `.m4s`), rewrite `.m3u8` dan manifest DASH `.mpd`, cache gambar (termasuk URL tanpa ekstensi), referer otomatis `desustream.com`/`.net`, pemetaan origin host embed/CDN baru, redirect hop allowlist (termasuk penolakan hop asing), CORS pada error & preflight.
 - **Proxy player** (`tests/proxy-player.test.ts`): injeksi CSS stabilizer ke HTML player, tanpa stabilizer untuk HTML biasa, dan video tidak di-retry saat upstream gagal.
 - **Rate limit** (`tests/rate-limit.test.ts`): konfigurasi env, pembatasan per bucket, 429 dengan `Retry-After` + header `X-RateLimit-*`.
 - **Stream** (`tests/stream.test.ts`): pencarian Otakudesu meneruskan `page` dan mengembalikan `pagination`; `server` Donghive mewajibkan https + allowlist.
@@ -801,18 +858,25 @@ Route dinamis `/api/stream/:provider/:action`, cache, validasi, CORS, dan transp
 │     │  ├─ session.ts          # Session, nonce, resolve server
 │     │  ├─ parsers.ts          # Parsing HTML Otakudesu
 │     │  └─ normalizers.ts      # Normalisasi output Otakudesu
-│     └─ donghive/
-│        ├─ index.ts            # Implementasi provider Donghive
+│     ├─ donghive/
+│     │  ├─ index.ts            # Implementasi provider Donghive
+│     │  ├─ config.ts           # Konfigurasi provider
+│     │  ├─ session.ts          # Fetch halaman Donghive
+│     │  ├─ parsers.ts          # Parsing HTML + normalisasi judul
+│     │  └─ normalizers.ts      # Normalisasi output Donghive
+│     └─ oploverz/
+│        ├─ index.ts            # Implementasi provider Oploverz
 │        ├─ config.ts           # Konfigurasi provider
-│        ├─ session.ts          # Fetch halaman Donghive
-│        ├─ parsers.ts          # Parsing HTML + normalisasi judul
-│        └─ normalizers.ts      # Normalisasi output Donghive
+│        ├─ session.ts          # Fetch halaman Oploverz + cookie jar
+│        ├─ parsers.ts          # Parsing HTML + mirror/download
+│        └─ normalizers.ts      # Normalisasi output Oploverz
 ├─ scripts/
 │  └─ run-smoke-tests.mjs       # Runner test (esbuild + node --test)
 ├─ tests/
 │  ├─ allowlist.test.ts         # Allowlist dinamis, wildcard, validasi https
 │  ├─ cache.test.ts             # Coalescing in-flight cache
 │  ├─ docs.test.ts              # Redirect / → /docs/
+│  ├─ oploverz.test.ts          # Parser & endpoint provider Oploverz
 │  ├─ parsers.test.ts           # Parser & normalizer provider
 │  ├─ proxy-player.test.ts      # Stabilizer player & retry video
 │  ├─ proxy.test.ts             # Proxy media, HTML, m3u8, mpd, gambar, CORS
@@ -850,6 +914,7 @@ Route dinamis `/api/stream/:provider/:action`, cache, validasi, CORS, dan transp
 - Upstream sedang memblokir, lambat, atau membatasi request.
 - API sudah melakukan retry otomatis. Untuk stabilitas tambahan, konfigurasikan `UPSTREAM_PROXY_URL` (+ opsional `UPSTREAM_PROXY_TOKEN`).
 - Jika ada cache sebelumnya, API akan mengembalikan data stale (`meta.stale: true`) alih-alih error.
+- Khusus mirror/embed yang dilindungi Cloudflare (mis. `upbolt.to`, `myvidplay.com` → `playmogo.com`), sebagian lingkungan (mis. request Node lokal) bisa mendapat challenge saat diproxy; endpoint metadata tetap berjalan, dan fallback `UPSTREAM_PROXY_URL` dapat dipakai bila proxy mirror diperlukan.
 
 ### Perubahan markup sumber
 - Scraper bergantung pada struktur HTML sumber. Jika sumber mengubah markup, parser/normalizer di folder provider terkait perlu diperbarui.
