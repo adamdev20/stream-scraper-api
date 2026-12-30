@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import app, { handleAppError } from '../src/index';
 import type { Context } from 'hono';
 import type { AppBindings } from '../src/app-env';
-import { assertCorsHeaders, ENV, IMAGE_CACHE_CONTROL, withFetch } from './helpers';
+import { assertCorsHeaders, ENV, IMAGE_CACHE_CONTROL, withFetch, readableLinks } from './helpers';
 
 class MemoryCache {
   store = new Map<string, { body: ArrayBuffer; status: number; headers: Headers }>();
@@ -66,7 +66,7 @@ test('proxy HTML: strip X-Frame-Options, ganti CSP dengan sandbox, dan rewrite s
       assert.equal(res.headers.get('content-security-policy'), 'sandbox allow-scripts allow-forms allow-presentation');
       assertCorsHeaders(res.headers);
 
-      const body = await res.text();
+      const body = readableLinks(await res.text());
       assert.match(body, /<meta name="referrer" content="no-referrer">/);
       assert.ok(
         body.includes(
@@ -97,7 +97,7 @@ test('proxy HTML: decode &amp; pada URL sebelum rewrite ke /proxy', async () => 
       const target = 'https://desustream.net/dstream/moedesu/new/index.php?id=test';
       const res = await app.request(`/proxy?url=${encodeURIComponent(target)}`, {}, ENV);
       assert.equal(res.status, 200);
-      const body = await res.text();
+      const body = readableLinks(await res.text());
       const match = body.match(/<source\s+src="([^"]+)"/i);
       assert.ok(match, 'source src harus di-rewrite ke /proxy');
       const rewrittenSrc = match[1];
@@ -177,7 +177,7 @@ test('proxy m3u8: rewrite URL absolut/relatif dan URI tag ke /proxy', async () =
       assert.equal(res.headers.get('x-frame-options'), null);
       assertCorsHeaders(res.headers);
 
-      const body = await res.text();
+      const body = readableLinks(await res.text());
       const referer = encodeURIComponent('https://otakudesu.test/');
       assert.ok(
         body.includes(
@@ -327,7 +327,7 @@ test('proxy manifest DASH .mpd: rewrite atribut segmen, BaseURL, dan Content-Typ
       assert.equal(res.status, 200);
       assert.equal(res.headers.get('content-type'), 'application/dash+xml');
       assertCorsHeaders(res.headers);
-      const body = await res.text();
+      const body = readableLinks(await res.text());
 
       const base = body.match(/<BaseURL>([^<]+)<\/BaseURL>/);
       const init = body.match(/initialization="([^"]+)"/);
@@ -394,7 +394,7 @@ test('proxy: redirect hop ke host allowlist (desustream -> acefile) diikuti deng
         calls.map((call) => call.url),
         [target, redirected]
       );
-      const body = await res.text();
+      const body = readableLinks(await res.text());
       assert.ok(
         body.includes(
           `/proxy?url=${encodeURIComponent('https://acefile.co/f/112560316/file.mp4')}&referer=${encodeURIComponent('https://otakudesu.test/')}`

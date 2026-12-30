@@ -8,7 +8,7 @@ import type {
   StreamAction,
   StreamProvider
 } from '../types';
-import { getOploverzConfig } from './config';
+import { OPLOVERZ_EMBED_HOSTS, getOploverzConfig } from './config';
 import {
   normalizeAllGenres,
   normalizeAllOploverz,
@@ -60,6 +60,7 @@ export const oploverzProvider: StreamProvider = {
   description: 'Sumber streaming anime subtitle Indonesia.',
   aliases: [],
   actions: OPLOVERZ_ACTIONS,
+  embedHosts: OPLOVERZ_EMBED_HOSTS,
 
   getBaseUrl(env: Env): string {
     return getOploverzConfig(env).baseUrl;

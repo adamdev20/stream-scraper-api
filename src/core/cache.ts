@@ -1,3 +1,4 @@
+import { getEdgeCache } from './runtime';
 import type { Env } from '../config/env';
 import type { StreamAction } from '../providers/types';
 import { toAppError } from './errors';
@@ -54,16 +55,6 @@ function buildCacheKey(providerId: string, action: StreamAction, params: Record<
   const search = new URLSearchParams(sortedParams).toString();
   const suffix = search ? `?${search}` : '';
   return `https://anime-scraper-api.internal/cache/stream/${providerId}/${action}${suffix}`;
-}
-
-function getEdgeCache(): Cache | null {
-  try {
-    const storage = (globalThis as { caches?: CacheStorage }).caches;
-    if (!storage || !storage.default) return null;
-    return storage.default;
-  } catch {
-    return null;
-  }
 }
 
 async function readEntry(key: string): Promise<CacheEntry | null> {

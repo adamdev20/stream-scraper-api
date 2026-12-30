@@ -22,14 +22,6 @@ function withSourceAlias<T extends { otakudesuUrl?: string }>(item: T): T & { so
   return item;
 }
 
-function normalizePoster(raw: string, baseUrl: string): string {
-  return resolveAbsoluteUrl(raw, baseUrl);
-}
-
-function normalizeUrl(raw: string, baseUrl: string): string {
-  return resolveAbsoluteUrl(raw, baseUrl);
-}
-
 function normalizeGenreList(
   list: Array<{ title: string; genreId: string; otakudesuUrl: string }>,
   baseUrl: string
@@ -37,7 +29,7 @@ function normalizeGenreList(
   return list.map((genre) =>
     withSourceAlias({
       ...genre,
-      otakudesuUrl: normalizeUrl(genre.otakudesuUrl, baseUrl)
+      otakudesuUrl: resolveAbsoluteUrl(genre.otakudesuUrl, baseUrl)
     })
   );
 }
@@ -68,7 +60,7 @@ function normalizeEpisodeList(
     .map((episode) =>
       withSourceAlias({
         ...episode,
-        otakudesuUrl: normalizeUrl(episode.otakudesuUrl, baseUrl)
+        otakudesuUrl: resolveAbsoluteUrl(episode.otakudesuUrl, baseUrl)
       })
     );
 }
@@ -79,8 +71,8 @@ function normalizeOngoingCard(
 ) {
   return withSourceAlias({
     ...card,
-    poster: normalizePoster(card.poster, baseUrl),
-    otakudesuUrl: normalizeUrl(card.otakudesuUrl, baseUrl)
+    poster: resolveAbsoluteUrl(card.poster, baseUrl),
+    otakudesuUrl: resolveAbsoluteUrl(card.otakudesuUrl, baseUrl)
   });
 }
 
@@ -90,8 +82,8 @@ function normalizeCompletedCard(
 ) {
   return withSourceAlias({
     ...card,
-    poster: normalizePoster(card.poster, baseUrl),
-    otakudesuUrl: normalizeUrl(card.otakudesuUrl, baseUrl)
+    poster: resolveAbsoluteUrl(card.poster, baseUrl),
+    otakudesuUrl: resolveAbsoluteUrl(card.otakudesuUrl, baseUrl)
   });
 }
 
@@ -100,12 +92,12 @@ export function normalizeHome(page: HtmlPage, baseUrl: string) {
   return {
     ongoing: {
       ...withSourceAlias(raw.ongoing),
-      otakudesuUrl: normalizeUrl(raw.ongoing.otakudesuUrl, baseUrl),
+      otakudesuUrl: resolveAbsoluteUrl(raw.ongoing.otakudesuUrl, baseUrl),
       animeList: raw.ongoing.animeList.map((card) => normalizeOngoingCard(card, baseUrl))
     },
     completed: {
       ...withSourceAlias(raw.completed),
-      otakudesuUrl: normalizeUrl(raw.completed.otakudesuUrl, baseUrl),
+      otakudesuUrl: resolveAbsoluteUrl(raw.completed.otakudesuUrl, baseUrl),
       animeList: raw.completed.animeList.map((card) => normalizeCompletedCard(card, baseUrl))
     }
   };
@@ -117,7 +109,7 @@ export function normalizeSchedules(page: HtmlPage, baseUrl: string) {
     animeList: group.animeList.map((anime) =>
       withSourceAlias({
         ...anime,
-        otakudesuUrl: normalizeUrl(anime.otakudesuUrl, baseUrl)
+        otakudesuUrl: resolveAbsoluteUrl(anime.otakudesuUrl, baseUrl)
       })
     )
   }));
@@ -129,7 +121,7 @@ export function normalizeAllAnimes(page: HtmlPage, baseUrl: string) {
     animeList: group.animeList.map((anime) =>
       withSourceAlias({
         ...anime,
-        otakudesuUrl: normalizeUrl(anime.otakudesuUrl, baseUrl)
+        otakudesuUrl: resolveAbsoluteUrl(anime.otakudesuUrl, baseUrl)
       })
     )
   }));
@@ -151,8 +143,8 @@ export function normalizeSearchedAnimes(page: HtmlPage, baseUrl: string) {
   return parseSearchedAnimes(page, baseUrl).map((anime) =>
     withSourceAlias({
       ...anime,
-      poster: normalizePoster(anime.poster, baseUrl),
-      otakudesuUrl: normalizeUrl(anime.otakudesuUrl, baseUrl),
+      poster: resolveAbsoluteUrl(anime.poster, baseUrl),
+      otakudesuUrl: resolveAbsoluteUrl(anime.otakudesuUrl, baseUrl),
       genreList: normalizeGenreList(anime.genreList, baseUrl)
     })
   );
@@ -162,8 +154,8 @@ export function normalizeAnimesByGenre(page: HtmlPage, baseUrl: string) {
   return parseAnimesByGenre(page, baseUrl).map((anime) =>
     withSourceAlias({
       ...anime,
-      poster: normalizePoster(anime.poster, baseUrl),
-      otakudesuUrl: normalizeUrl(anime.otakudesuUrl, baseUrl),
+      poster: resolveAbsoluteUrl(anime.poster, baseUrl),
+      otakudesuUrl: resolveAbsoluteUrl(anime.otakudesuUrl, baseUrl),
       synopsis: {
         paragraphList: anime.synopsis.paragraphList.map((p) => p.trim()).filter(Boolean)
       },
@@ -176,7 +168,7 @@ export function normalizeBatchDetails(page: HtmlPage, baseUrl: string) {
   const raw = parseBatchDetails(page, baseUrl);
   return {
     ...raw,
-    poster: normalizePoster(raw.poster, baseUrl),
+    poster: resolveAbsoluteUrl(raw.poster, baseUrl),
     download: {
       formatList: raw.download.formatList.map((format) => ({
         ...format,
@@ -184,7 +176,7 @@ export function normalizeBatchDetails(page: HtmlPage, baseUrl: string) {
           ...quality,
           urlList: quality.urlList.map((item) => ({
             ...item,
-            url: normalizeUrl(item.url, baseUrl)
+            url: resolveAbsoluteUrl(item.url, baseUrl)
           }))
         }))
       }))
@@ -197,14 +189,14 @@ export function normalizeAnimeDetails(page: HtmlPage, baseUrl: string) {
   const raw = parseAnimeDetails(page, baseUrl);
   return {
     ...raw,
-    poster: normalizePoster(raw.poster, baseUrl),
+    poster: resolveAbsoluteUrl(raw.poster, baseUrl),
     synopsis: {
       paragraphList: raw.synopsis.paragraphList.map((p) => p.trim()).filter(Boolean)
     },
     batch: raw.batch
       ? withSourceAlias({
           ...raw.batch,
-          otakudesuUrl: normalizeUrl(raw.batch.otakudesuUrl, baseUrl)
+          otakudesuUrl: resolveAbsoluteUrl(raw.batch.otakudesuUrl, baseUrl)
         })
       : null,
     genreList: normalizeGenreList(raw.genreList, baseUrl),
@@ -212,8 +204,8 @@ export function normalizeAnimeDetails(page: HtmlPage, baseUrl: string) {
     recommendedAnimeList: raw.recommendedAnimeList.map((anime) =>
       withSourceAlias({
         ...anime,
-        poster: normalizePoster(anime.poster, baseUrl),
-        otakudesuUrl: normalizeUrl(anime.otakudesuUrl, baseUrl)
+        poster: resolveAbsoluteUrl(anime.poster, baseUrl),
+        otakudesuUrl: resolveAbsoluteUrl(anime.otakudesuUrl, baseUrl)
       })
     )
   };
@@ -231,7 +223,7 @@ export function normalizeEpisodeDetails(
     if (!nav) return null;
     return withSourceAlias({
       ...nav,
-      otakudesuUrl: normalizeUrl(nav.otakudesuUrl, baseUrl)
+      otakudesuUrl: resolveAbsoluteUrl(nav.otakudesuUrl, baseUrl)
     });
   };
 
@@ -246,7 +238,7 @@ export function normalizeEpisodeDetails(
         ...quality,
         urlList: quality.urlList.map((item) => ({
           ...item,
-          url: normalizeUrl(item.url, baseUrl)
+          url: resolveAbsoluteUrl(item.url, baseUrl)
         }))
       }))
     },

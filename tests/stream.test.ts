@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/index';
 import { utf8ToBase64Url } from '../src/core/encoding';
-import { ENV, withFetch } from './helpers';
+import { ENV, withFetch, readableLinks } from './helpers';
 
 interface ApiEnvelope<T = unknown> {
   ok: boolean;
@@ -51,6 +51,10 @@ test('Otakudesu search: parameter page diteruskan ke upstream dan pagination dik
       assert.equal(body.query, 'tokyo-revengers');
       assert.equal(body.data?.animeList.length, 1);
       assert.equal(body.data?.animeList[0].animeId, 'tokyo-revengers');
+      assert.equal(
+        readableLinks(String((body.data?.animeList[0] as { poster?: string }).poster)),
+        'http://localhost/proxy?url=https%3A%2F%2Fotakudesu.test%2Fimg%2Ftokyo.jpg'
+      );
       assert.deepEqual(body.pagination, {
         currentPage: 2,
         prevPage: 1,
@@ -88,7 +92,10 @@ test('Donghive server: serverId wajib https dan lolos allowlist', async () => {
     assert.equal(allowed.status, 200);
     const allowedBody = (await allowed.json()) as ApiEnvelope<{ url: string }>;
     assert.equal(allowedBody.ok, true);
-    assert.equal(allowedBody.data?.url, 'https://cdn.desustream.net/embed/1');
+    assert.equal(
+      readableLinks(String(allowedBody.data?.url)),
+      'http://localhost/proxy?url=https%3A%2F%2Fcdn.desustream.net%2Fembed%2F1'
+    );
   }
 
   const badId = utf8ToBase64Url('bukan-json');

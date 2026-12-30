@@ -48,6 +48,7 @@ export interface StreamProvider {
   /** Alias nama provider pada URL, mis. "anime" untuk otakudesu. */
   readonly aliases: readonly string[];
   readonly actions: readonly StreamAction[];
+  readonly embedHosts: readonly string[];
   getBaseUrl(env: Env): string;
   execute(action: StreamAction, context: ProviderRequestContext): Promise<ProviderResult>;
 }

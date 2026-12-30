@@ -15,3 +15,24 @@ export function getDonghiveConfig(env: Env): DonghiveConfig {
     includeSourceUrl: true
   };
 }
+
+/** Host player/mirror yang butuh Referer situs ini. */
+export const DONGHIVE_EMBED_HOSTS = [
+  'morencius.com',
+  'myvidplay.com',
+  'playmogo.com',
+  'dailymotion.com',
+  'dmcdn.net',
+  'dm-event.net',
+  'd.tube',
+  'odysee.com',
+  'odycdn.com',
+  'doodstream.com',
+  'doodcdn.io',
+  'dood.video',
+  'imgds.net',
+  'sxlzbz.com',
+  'antsyunboned.com',
+  'cloudatacdn.com',
+  'pixibay.cc'
+];

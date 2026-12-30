@@ -15,3 +15,6 @@ ALLOWLIST_HOSTS=otakudesu.show,otakudesu.cloud,otakudesu.best,donghive.vip,dongh
 # Opsional: fallback otomatis saat upstream terdeteksi challenge/blokir.
 # UPSTREAM_PROXY_URL=https://proxy.example.com/?url=
 # UPSTREAM_PROXY_TOKEN=
+
+# Kunci enkripsi link media /m/ (string acak panjang)
+MEDIA_SECRET=

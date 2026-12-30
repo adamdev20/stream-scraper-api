@@ -2,10 +2,12 @@ import { Hono, type Context } from 'hono';
 import type { AppBindings } from '../../app-env';
 import { NotFoundError, ValidationError } from '../../core/errors';
 import { runWithCache, getCacheTtl } from '../../core/cache';
+import { proxifyMedia } from '../../proxy/response-links';
 import { successResponse } from '../../core/response';
+import { getWaitUntil } from '../../core/runtime';
 import { listProviders, resolveProvider } from '../../providers/registry';
 import type { StreamAction, StreamProvider } from '../../providers/types';
-import { proxyHandler } from '../proxy';
+import { proxyHandler } from '../../proxy/handler';
 import { providersHandler } from '../health';
 import { parseActionParams } from './schemas';
 
@@ -36,15 +38,6 @@ async function getRawParams(c: Context<AppBindings>): Promise<Record<string, unk
   }
 
   return params;
-}
-
-function getWaitUntil(c: Context<AppBindings>): ((promise: Promise<unknown>) => void) | undefined {
-  try {
-    const executionCtx = c.executionCtx;
-    return (promise) => executionCtx.waitUntil(promise);
-  } catch {
-    return undefined;
-  }
 }
 
 async function handleStreamRequest(
@@ -103,7 +96,7 @@ async function handleStreamRequest(
       : 'no-store';
 
   return successResponse({
-    data: result.data,
+    data: await proxifyMedia(result.data, action, c.req.url, c.env),
     legacy: result.legacy,
     meta: result.meta,
     headers: {
@@ -126,18 +119,12 @@ export function createStreamRoutes(): Hono<AppBindings> {
   app.get('/api/stream/:provider/:action', (c) => handleStreamRequest(c));
   app.post('/api/stream/:provider/:action', (c) => handleStreamRequest(c));
 
-  // Alias lama / pengelompokan: anime = Otakudesu, donghua = Donghive.
-  app.get('/api/anime/:action', (c) => handleStreamRequest(c, 'otakudesu'));
-  app.post('/api/anime/:action', (c) => handleStreamRequest(c, 'otakudesu'));
-  app.get('/api/donghua/:action', (c) => handleStreamRequest(c, 'donghive'));
-  app.post('/api/donghua/:action', (c) => handleStreamRequest(c, 'donghive'));
-  // Route utama per provider.
-  app.get('/api/otakudesu/:action', (c) => handleStreamRequest(c, 'otakudesu'));
-  app.post('/api/otakudesu/:action', (c) => handleStreamRequest(c, 'otakudesu'));
-  app.get('/api/donghive/:action', (c) => handleStreamRequest(c, 'donghive'));
-  app.post('/api/donghive/:action', (c) => handleStreamRequest(c, 'donghive'));
-  app.get('/api/oploverz/:action', (c) => handleStreamRequest(c, 'oploverz'));
-  app.post('/api/oploverz/:action', (c) => handleStreamRequest(c, 'oploverz'));
+  // Route per provider beserta aliasnya, dibuat dari registry.
+  for (const provider of listProviders()) {
+    for (const name of [provider.id, ...provider.aliases]) {
+      app.on(['GET', 'POST'], `/api/${name}/:action`, (c) => handleStreamRequest(c, provider.id));
+    }
+  }
 
   return app;
 }

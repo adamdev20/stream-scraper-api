@@ -8,7 +8,7 @@ import type {
   StreamAction,
   StreamProvider
 } from '../types';
-import { getDonghiveConfig } from './config';
+import { DONGHIVE_EMBED_HOSTS, getDonghiveConfig } from './config';
 import {
   normalizeCompletedDonghuas,
   normalizeDonghuaDetails,
@@ -46,6 +46,7 @@ export const donghiveProvider: StreamProvider = {
   description: 'Sumber streaming donghua subtitle Indonesia.',
   aliases: ['donghua'],
   actions: DONGHIVE_ACTIONS,
+  embedHosts: DONGHIVE_EMBED_HOSTS,
 
   getBaseUrl(env: Env): string {
     return getDonghiveConfig(env).baseUrl;

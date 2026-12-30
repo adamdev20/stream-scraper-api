@@ -18,7 +18,7 @@ import {
   parseSeriesSlugFromEpisodePage,
   parseServerDetails
 } from '../src/providers/oploverz/parsers';
-import { ENV, makePage, withFetch } from './helpers';
+import { ENV, makePage, withFetch, readableLinks } from './helpers';
 
 const BASE = 'https://oploverz.test';
 
@@ -547,7 +547,10 @@ test('Oploverz server: serverId wajib https dan lolos allowlist dinamis', async 
     assert.equal(allowed.status, 200);
     const allowedBody = (await allowed.json()) as ApiEnvelope<{ url: string }>;
     assert.equal(allowedBody.ok, true);
-    assert.equal(allowedBody.data?.url, rawUrl.replace(/^http:/, 'https:'));
+    assert.equal(
+      readableLinks(String(allowedBody.data?.url)),
+      `http://localhost/proxy?${new URLSearchParams({ url: rawUrl.replace(/^http:/, 'https:') })}`
+    );
   }
 
   const badId = utf8ToBase64Url('bukan-json');
@@ -588,7 +591,7 @@ test('Oploverz proxy: embed upbolt dan blogger memakai referer/origin dinamis Op
           ENV
         );
         assert.equal(res.status, 200);
-        assert.ok((await res.text()).includes('player'));
+        assert.ok((readableLinks(await res.text())).includes('player'));
       }
     );
   }

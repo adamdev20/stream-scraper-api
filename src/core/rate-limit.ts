@@ -1,4 +1,5 @@
 import type { RateLimitConfig } from '../config/env';
+import { getEdgeCache } from './runtime';
 
 /**
  * Rate limiter fixed-window berbasis IP.
@@ -34,16 +35,6 @@ const memoryCounters = new Map<string, Counter>();
 /** Dipakai unit test agar state antar test tidak bocor. */
 export function resetRateLimitStore(): void {
   memoryCounters.clear();
-}
-
-function getEdgeCache(): Cache | null {
-  try {
-    const storage = (globalThis as { caches?: CacheStorage }).caches;
-    if (!storage || !storage.default) return null;
-    return storage.default;
-  } catch {
-    return null;
-  }
 }
 
 function pruneMemory(now: number): void {
@@ -179,6 +170,7 @@ export async function checkRateLimit(
 /** Tentukan bucket dari path: media proxy punya kuota terpisah dari JSON API. */
 export function resolveRateLimitBucket(path: string): RateLimitBucket {
   const normalized = path.toLowerCase();
+  if (normalized.startsWith('/m/')) return 'proxy';
   if (normalized === '/proxy' || normalized.startsWith('/proxy/')) return 'proxy';
   if (/\/image\/?$/.test(normalized)) return 'proxy';
   return 'api';

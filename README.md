@@ -69,7 +69,7 @@ Dibangun dengan:
 - Mendukung playback CDN video Google (`googlevideo.com` dan subdomainnya) yang URL-nya berasal dari HTML player DesuStream dan perlu di-decode dari entitas HTML (`&amp;`) sebelum diproxy.
 - Menghapus `X-Frame-Options` dan mengganti `Content-Security-Policy` upstream dengan sandbox milik proxy (`sandbox allow-scripts allow-forms allow-presentation`) agar halaman player bisa di-embed tanpa memberi origin API ke script pihak ketiga.
 - Menyuntikkan CSS stabilizer (`#proxy-player-stabilizer`) ke HTML player agar elemen `<video>` memenuhi lebar container dan tidak tampak portrait sebelum metadata video siap.
-- Proxy **playlist `.m3u8`**: me-rewrite semua URL segmen/sub-playlist dan atribut `URI="..."` (key, init map, dll.) agar kembali melewati `/proxy`.
+- Proxy **playlist `.m3u8`**: me-rewrite semua URL segmen/sub-playlist dan atribut `URI="..."` (key, init map, dll.) agar kembali melewati `/m/`.
 - Proxy **manifest DASH `.mpd`**: me-rewrite atribut `media`, `initialization`, `sourceURL`, `href`, `src`, `poster`, dan elemen `<BaseURL>` agar segmen `.m4s`/`.mp4` kembali melewati `/proxy`.
 - Proxy **HTML**: me-rewrite atribut `src`/`href`/`poster` (absolut maupun relatif) agar melewati `/proxy`, men-decode HTML entity pada URL (mis. `&amp;`) sebelum membungkusnya, serta menyuntikkan `<meta name="referrer" content="no-referrer">`.
 - Proxy **gambar**: mengirim `Accept` gambar yang tepat, mempertahankan `Content-Type` asli, memberi `Cache-Control` agresif, dan menyimpan/mencari Cache API—termasuk untuk URL tanpa ekstensi yang upstream-nya membalas `image/*`.
@@ -511,6 +511,12 @@ Fitur transport:
 
 ## Proxy Media (`/proxy`)
 
+**Otomatis:** `poster`, `defaultStreamingUrl`, dan `url` pada aksi `server` dikembalikan sebagai link `/m/<token>` siap pakai. Isi playlist, manifest, dan HTML player juga ditulis ulang ke `/m/`. URL dengan fragment `#` atau host di luar allowlist dikembalikan apa adanya. Link download dan `sourceUrl` tidak diubah.
+
+Set secret `MEDIA_SECRET` (`npx wrangler secret put MEDIA_SECRET`) agar token terenkripsi. Tanpa secret, token hanya base64 dan masih bisa dibaca. Mengganti secret membuat link lama tidak berlaku. `/proxy?url=` tetap tersedia untuk link lama.
+
+Kode proxy ada di `src/proxy/`.
+
 ### Query parameter
 
 | Parameter | Wajib | Keterangan |
@@ -586,8 +592,8 @@ URL relatif di-resolve terhadap URL upstream final. Baris komentar/`#EXT...` tan
 
 Jika response adalah manifest DASH (berdasarkan `Content-Type` `dash+xml` atau ekstensi URL `.mpd`), proxy me-rewrite:
 
-- atribut `media`, `initialization`, `sourceURL`, `href`, `src`, dan `poster` menjadi `/proxy?url=...&referer=...`,
-- elemen `<BaseURL>...</BaseURL>` menjadi URL `/proxy?...`.
+- atribut `media`, `initialization`, `sourceURL`, `href`, `src`, dan `poster` menjadi `/m/<token>`,
+- elemen `<BaseURL>...</BaseURL>` menjadi URL `/m/<token>`.
 
 URL relatif di-resolve terhadap `<BaseURL>` (jika ada) atau URL manifest final. Response memakai `Content-Type: application/dash+xml` bila upstream tidak mengirim tipe XML.
 
@@ -595,7 +601,7 @@ URL relatif di-resolve terhadap `<BaseURL>` (jika ada) atau URL manifest final. 
 
 Jika response berupa HTML/XHTML (bukan gambar), proxy:
 
-- Me-rewrite atribut `src`, `href`, dan `poster` (absolut maupun relatif) menjadi `/proxy?url=...&referer=...`.
+- Me-rewrite atribut `src`, `href`, dan `poster` (absolut maupun relatif) menjadi `/m/<token>`.
 - Men-decode HTML entity pada URL (`&amp;`, entitas numerik) sebelum di-rewrite, sehingga URL CDN bertanda tangan seperti `googlevideo.com` tetap valid setelah dibungkus `/proxy`.
 - Tidak mengubah nilai yang diawali `#`, `data:`, `blob:`, `javascript:`, `mailto:`, `tel:`, `about:`, atau sudah berupa `/proxy?...`.
 - Menyuntikkan `<meta name="referrer" content="no-referrer">` bila belum ada.

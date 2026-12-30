@@ -15,3 +15,12 @@ export function getOploverzConfig(env: Env): OploverzConfig {
     includeSourceUrl: true
   };
 }
+
+/** Host player/mirror yang butuh Referer situs ini. */
+export const OPLOVERZ_EMBED_HOSTS = [
+  'upbolt.to',
+  'blogger.com',
+  'vik1ngf1le.online',
+  'oploverz.xin',
+  'vikingfile.com'
+];

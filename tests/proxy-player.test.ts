@@ -1,7 +1,7 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/index';
-import { ENV, withFetch } from './helpers';
+import { ENV, withFetch, readableLinks } from './helpers';
 
 test('proxy HTML player: injeksi CSS stabilizer dan rewrite atribut poster', async () => {
   const upstreamHtml =
@@ -20,7 +20,7 @@ test('proxy HTML player: injeksi CSS stabilizer dan rewrite atribut poster', asy
       const res = await app.request(`/proxy?url=${encodeURIComponent(target)}`, {}, ENV);
       assert.equal(res.status, 200);
       assert.match(res.headers.get('content-security-policy') ?? '', /^sandbox /);
-      const body = await res.text();
+      const body = readableLinks(await res.text());
       assert.match(body, /<style id="proxy-player-stabilizer">/);
       assert.match(body, /video\{width:100%!important;height:auto!important/);
       const poster = body.match(/poster="([^"]+)"/i);
@@ -40,7 +40,7 @@ test('proxy HTML non-player: tidak menyuntik CSS stabilizer', async () => {
     async () => {
       const target = 'https://desustream.net/halaman-biasa';
       const res = await app.request(`/proxy?url=${encodeURIComponent(target)}`, {}, ENV);
-      const body = await res.text();
+      const body = readableLinks(await res.text());
       assert.ok(!body.includes('proxy-player-stabilizer'));
     }
   );

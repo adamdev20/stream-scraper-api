@@ -6,7 +6,7 @@ import { checkRateLimit, getClientIp, resolveRateLimitBucket } from './core/rate
 import { CORS_HEADERS, errorResponse, successResponse, withCorsHeaders } from './core/response';
 import { getProviderIds, resolveProvider } from './providers/registry';
 import { healthHandler } from './routes/health';
-import { proxyHandler } from './routes/proxy';
+import { mediaHandler, proxyHandler } from './proxy/handler';
 import { createStreamRoutes } from './routes/stream';
 
 const app = new Hono<AppBindings>();
@@ -67,7 +67,7 @@ app.get('/', (c) => {
       providers: getProviderIds(),
       endpoints: [
         'GET /health',
-        'GET /proxy?url=...&referer=...',
+        'GET /m/:token',
         'GET /api/stream/providers',
         'GET /api/stream/:provider/:action',
         'GET /api/otakudesu/:action',
@@ -85,6 +85,7 @@ app.get('/', (c) => {
 
 app.get('/health', healthHandler);
 app.get('/api/health', healthHandler);
+app.get('/m/:token', mediaHandler);
 app.get('/proxy', proxyHandler);
 app.route('/', createStreamRoutes());
 
@@ -108,23 +109,23 @@ export function handleAppError(error: unknown, c: Context<AppBindings>): Respons
     console.error('Unhandled error:', error);
   }
 
-  const rawProvider =
-    c.req.param('provider') ??
-    (c.req.path.startsWith('/api/otakudesu/') || c.req.path.startsWith('/api/anime/')
-      ? 'otakudesu'
-      : c.req.path.startsWith('/api/donghive/') || c.req.path.startsWith('/api/donghua/')
-        ? 'donghive'
-        : c.req.path.startsWith('/api/oploverz/')
-          ? 'oploverz'
-          : undefined);
-  const provider = rawProvider ? resolveProvider(rawProvider)?.id ?? rawProvider : undefined;
+  // /api/<provider>/... atau /api/stream/<provider>/...
+  const [, root, first, second] = c.req.path.split('/');
+  const rawProvider = root === 'api' ? (first === 'stream' ? second : first) : undefined;
+  const provider = rawProvider ? resolveProvider(rawProvider)?.id : undefined;
   const action = c.req.param('action');
 
   const meta: Record<string, unknown> = {};
   if (provider) meta.provider = provider;
   if (action) meta.action = action;
 
-  const response = errorResponse(error, { meta });
+  // Detail error link media bisa memuat URL/host upstream; jangan dikirim.
+  const safeError =
+    c.req.path.startsWith('/m/') && error instanceof AppError && error.code !== 'RATE_LIMITED'
+      ? new AppError(error.code, error.message, { status: error.status })
+      : error;
+
+  const response = errorResponse(safeError, { meta });
 
   // Beri tahu client kapan boleh mencoba lagi saat kena rate limit, sekaligus
   // lengkapi header kuota yang sama seperti response sukses (karena middleware

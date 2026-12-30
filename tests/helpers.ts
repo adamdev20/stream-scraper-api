@@ -63,3 +63,11 @@ export function makePage(html: string, finalUrl: string): HtmlPage {
     finalUrl
   };
 }
+
+/** Ubah link /m/<token> (tanpa secret) ke bentuk terbaca agar mudah diperiksa. */
+export function readableLinks(text: string): string {
+  return text.replace(/\/m\/([A-Za-z0-9_-]+)/g, (_match, token: string) => {
+    const [url, referer] = JSON.parse(Buffer.from(token, 'base64url').toString()) as string[];
+    return `/proxy?${new URLSearchParams(referer ? { url, referer } : { url })}`;
+  });
+}

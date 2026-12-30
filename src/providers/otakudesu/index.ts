@@ -8,7 +8,7 @@ import type {
   StreamAction,
   StreamProvider
 } from '../types';
-import { getOtakudesuConfig } from './config';
+import { OTAKUDESU_EMBED_HOSTS, getOtakudesuConfig } from './config';
 import {
   normalizeAllAnimes,
   normalizeAllGenres,
@@ -108,6 +108,7 @@ export const otakudesuProvider: StreamProvider = {
   description: 'Sumber streaming anime subtitle Indonesia.',
   aliases: ['anime'],
   actions: OTAKUDESU_ACTIONS,
+  embedHosts: OTAKUDESU_EMBED_HOSTS,
 
   getBaseUrl(env: Env): string {
     return getOtakudesuConfig(env).baseUrl;

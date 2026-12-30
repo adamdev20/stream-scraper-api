@@ -1,4 +1,6 @@
 export interface Env {
+  /** Kunci enkripsi link /m/. Tanpa ini URL asli hanya disamarkan. */
+  MEDIA_SECRET?: string;
   /** Base URL sumber Otakudesu, dapat diganti tanpa mengubah kode. */
   BASE_URL_OTAKUDESU?: string;
   /** Base URL sumber Donghive, dapat diganti tanpa mengubah kode. */

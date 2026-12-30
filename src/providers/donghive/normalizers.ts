@@ -12,16 +12,12 @@ import {
   parseServerDetails
 } from './parsers';
 
-function normalizeUrl(raw: string, baseUrl: string): string {
-  return resolveAbsoluteUrl(raw, baseUrl);
-}
-
 function normalizeWithSources<T extends { donghiveUrl?: string; sourceUrl?: string }>(
   item: T,
   baseUrl: string
 ): T {
   const rawSource = item.sourceUrl || item.donghiveUrl || '';
-  const sourceUrl = normalizeUrl(rawSource, baseUrl);
+  const sourceUrl = resolveAbsoluteUrl(rawSource, baseUrl);
   return { ...item, donghiveUrl: sourceUrl, sourceUrl };
 }
 
@@ -32,7 +28,7 @@ function normalizeCard<T extends { poster?: string; donghiveUrl?: string; source
   return normalizeWithSources(
     {
       ...card,
-      poster: card.poster ? normalizeUrl(card.poster, baseUrl) : ''
+      poster: card.poster ? resolveAbsoluteUrl(card.poster, baseUrl) : ''
     },
     baseUrl
   );
@@ -82,7 +78,7 @@ export function normalizeDonghuaDetails(page: HtmlPage, baseUrl: string) {
   const raw = parseDonghuaDetails(page, baseUrl);
   return {
     ...raw,
-    poster: normalizeUrl(raw.poster, baseUrl),
+    poster: resolveAbsoluteUrl(raw.poster, baseUrl),
     synopsis: {
       paragraphList: raw.synopsis.paragraphList.map((p) => p.trim()).filter(Boolean)
     },
@@ -114,7 +110,7 @@ export function normalizeEpisodeDetails(page: HtmlPage, baseUrl: string) {
         ...quality,
         urlList: quality.urlList.map((item) => ({
           ...item,
-          url: normalizeUrl(item.url, baseUrl)
+          url: resolveAbsoluteUrl(item.url, baseUrl)
         }))
       }))
     },

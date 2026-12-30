@@ -21,3 +21,14 @@ export function getOtakudesuConfig(env: Env): OtakudesuConfig {
     includeSourceUrl: true
   };
 }
+
+/** Host player/mirror yang butuh Referer situs ini. */
+export const OTAKUDESU_EMBED_HOSTS = [
+  'desustream.net',
+  'desustream.com',
+  'filedon.co',
+  'abyssplayer.com',
+  'abyss.to',
+  'iamcdn.net',
+  'acefile.co'
+];
